@@ -33,18 +33,23 @@ automatic layout switching. The interface is available in English and Russian.
 
 ## Installation
 
-Requires Rust stable 1.92+. Build:
+Requires Rust stable 1.92+. Build and collect ready-to-run files in `dist/`:
 
 ```sh
-cargo build --release
-cargo test
+./tools/build.sh
 ```
 
-Binary: `target/release/easy_lang_switch`.
+| Platform | Ready to run | Archive |
+| --- | --- | --- |
+| macOS | `dist/Easy lang switch.app` | `dist/easy_lang_switch-macos.zip` |
+| Linux | `dist/easy_lang_switch-linux-<arch>` | `dist/easy_lang_switch-linux-<arch>.tar.gz` |
+
+Plain `cargo build --release` still produces `target/release/easy_lang_switch`; run
+`cargo test` to run the test suite.
 
 ### macOS
 
-The app bundle (recommended):
+The app bundle (recommended; `./tools/build.sh` puts it in `dist/`):
 
 ```sh
 ./tools/make-app.sh ~/Applications     # or: sudo ./tools/make-app.sh /Applications
@@ -223,8 +228,8 @@ python3 tools/make-icon.py assets/icons/easy_lang_switch-1024.png --icns assets/
 ```
 
 CI (`.github/workflows/ci.yml`): on every push/PR — `fmt`, `clippy -D warnings`, tests
-and a release build on macOS and Linux; artifacts are `easy_lang_switch.app.zip` and
-the Linux binary.
+and `./tools/build.sh` on macOS and Linux; artifacts are `easy_lang_switch-macos.zip`
+and the Linux binary with its `.tar.gz`.
 
 ### Layout
 
@@ -234,6 +239,7 @@ crates/easy-lang-switch-platform   Platform trait + macOS (AX/CGEvent/TIS) and L
 crates/easy-lang-switch-daemon     CLI (clap), conversion flow, tray, i18n, service installation
 assets/                            layouts, LaunchAgent/systemd/udev templates, app icon
 tools/dump-layout.c                macOS layout dump via UCKeyTranslate
+tools/build.sh                     builds release + ready-to-run files in dist/
 tools/make-app.sh                  builds Easy lang switch.app
 tools/make-icon.py                 generates the app icon
 ```

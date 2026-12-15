@@ -48,25 +48,21 @@ jobs:
       - name: Tests
         run: cargo test
 
-      - name: Build release
-        run: cargo build --release
-
-      - name: Package macOS app
-        if: runner.os == 'macOS'
-        run: |
-          ./tools/make-app.sh
-          ditto -c -k --keepParent "dist/Easy lang switch.app" easy_lang_switch.app.zip
+      - name: Build and package
+        run: ./tools/build.sh
 
       - name: Upload macOS app
         if: runner.os == 'macOS'
         uses: actions/upload-artifact@v4
         with:
           name: easy_lang_switch-macos
-          path: easy_lang_switch.app.zip
+          path: dist/easy_lang_switch-macos.zip
 
       - name: Upload Linux binary
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
           name: easy_lang_switch-linux-x86_64
-          path: target/release/easy_lang_switch
+          path: |
+            dist/easy_lang_switch-linux-x86_64
+            dist/easy_lang_switch-linux-x86_64.tar.gz
