@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = ["crates/punto-core", "crates/punto-platform", "crates/punto-daemon"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.92"
+
+[workspace.dependencies]
+punto-core = { path = "crates/punto-core" }
+punto-platform = { path = "crates/punto-platform" }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+anyhow = "1"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+clap = { version = "4", features = ["derive", "env"] }

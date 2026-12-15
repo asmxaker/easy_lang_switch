@@ -1,0 +1,12 @@
+[package]
+name = "punto-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = "1"
+toml = { workspace = true }
+thiserror = { workspace = true }

@@ -1,0 +1,13 @@
+# udev rules for punto on Linux.
+#
+# Install with:
+#   sudo install -m 0644 99-punto.rules /etc/udev/rules.d/99-punto.rules
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#
+# Then log out and back in so the session picks up the new ACLs/groups.
+
+# Virtual keyboard used to send Ctrl+C / Ctrl+V and layout switch shortcuts.
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
+
+# Physical keyboards: needed to detect the global hotkey via evdev.
+SUBSYSTEM=="input", KERNEL=="event*", TAG+="uaccess"

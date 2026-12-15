@@ -1,0 +1,12 @@
+# Template used by `punto install`; @EXE@ is replaced with the absolute binary path.
+[Unit]
+Description=punto layout switcher
+After=graphical-session.target
+
+[Service]
+ExecStart=@EXE@ run
+Restart=on-failure
+Environment=RUST_LOG=info
+
+[Install]
+WantedBy=default.target

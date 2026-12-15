@@ -1,0 +1,6 @@
+/target
+/dist
+scratch/
+*.log
+.DS_Store
+__pycache__/

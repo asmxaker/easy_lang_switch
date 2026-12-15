@@ -1,0 +1,26 @@
+[package]
+name = "punto-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "punto"
+path = "src/main.rs"
+
+[features]
+default = ["tray"]
+tray = ["dep:tray-icon", "dep:tao"]
+
+[dependencies]
+punto-core = { workspace = true }
+punto-platform = { workspace = true }
+anyhow = { workspace = true }
+clap = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+tray-icon = { version = "0.28", optional = true, default-features = false, features = ["ksni"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+tao = { version = "0.38", optional = true }
