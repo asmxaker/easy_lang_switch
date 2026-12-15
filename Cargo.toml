@@ -12,7 +12,7 @@ rust-version = "1.92"
 easy-lang-switch-core = { path = "crates/easy-lang-switch-core" }
 easy-lang-switch-platform = { path = "crates/easy-lang-switch-platform" }
 serde = { version = "1", features = ["derive"] }
-toml = "0.8"
+toml = "1.2"
 anyhow = "1"
 thiserror = "2"
 tracing = "0.1"
