@@ -1,72 +1,79 @@
 # Easy lang switch
 
-**Переключатель раскладки уже набранного текста для macOS и Linux.** Нажали глобальный
-хоткей — последнее слово перед курсором (или выделение) превращается в текст в другой
-раскладке, а системная раскладка переключается вслед за ним.
+**Convert already-typed text to another keyboard layout on macOS and Linux.** Press a
+global hotkey and the last word before the caret (or the current selection) is converted
+to the other layout, optionally switching the system keyboard layout to match.
 
 ```
 ghbdtn → привет     Ghbdtn → Привет     Rf;ljt → Каждое     O ывфв → sdad
 ```
 
-Техническое имя проекта — `easy_lang_switch` (бинарь, крейты, конфиг).
+The technical project name is `easy_lang_switch` (binary, crates, config directory).
 
-Демон с иконкой в системном трее, автозапуском, конфигом TOML и CLI.
-Работает **только по хоткею**: не следит за набором, не хранит набранный текст и не
-переключает раскладку автоматически. Интерфейс — на русском и английском.
+A daemon with a system tray icon, autostart, a TOML config and a CLI. It works **only on
+the hotkey**: it does not watch what you type, does not store typed text and has no
+automatic layout switching. The interface is available in English and Russian.
 
-## Возможности
+## Features
 
-- Глобальный хоткей (по умолчанию `Ctrl+Alt+Z` / `⌃⌥Z`) в любом приложении.
-- Конвертация выделения или слова перед курсором; при необходимости — обратное
-  направление и переключение системной раскладки.
-- Конвертация по *физическим* клавишам: переносятся не только буквы, но и регистр,
-  цифры и пунктуация (`?` → `,`, `;` → `ж`).
-- Раскладки `en`, `ru` (PC/xkb/RussianWin) и `ru-mac` (macOS Russian); свои раскладки
-  добавляются JSON-файлами.
-- Иконка в трее: «Преобразовать слово», «Запускать при входе», «Открыть конфиг…», «Выход».
-- Автозапуск: LaunchAgent на macOS, systemd user unit на Linux.
-- Язык интерфейса: русский / английский (авто по локали системы или вручную).
-- macOS-приложение `Easy lang switch.app` с иконкой для «Программ» и Launchpad.
-- Один экземпляр на пользователя (блокировка `easy_lang_switch.lock`).
+- Global hotkey (`Ctrl+Alt+Z` / `⌃⌥Z` by default) in any application.
+- Converts the selection or the word before the caret; falls back to the opposite
+  direction when needed and switches the system layout afterwards.
+- Converts by *physical* keys: letters, case, digits and punctuation (`?` → `,`,
+  `;` → `ж`) are all mapped correctly.
+- Layouts: `en`, `ru` (PC/xkb/RussianWin) and `ru-mac` (macOS Russian); custom layouts
+  can be added as JSON files.
+- Tray menu: “Convert word”, “Start at login”, “Open config…”, “Quit”.
+- Autostart: LaunchAgent on macOS, systemd user unit on Linux.
+- Interface language: English / Russian (auto-detected from the system locale or set
+  manually).
+- A macOS app bundle, `Easy lang switch.app`, with its own icon for Applications and
+  Launchpad.
+- A single instance per user (guarded by `easy_lang_switch.lock`).
 
-## Установка
+## Installation
 
-Нужен Rust stable 1.92+. Сборка:
+Requires Rust stable 1.92+. Build and collect ready-to-run files in `dist/`:
 
 ```sh
-cargo build --release
-cargo test
+./tools/build.sh
 ```
 
-Бинарь: `target/release/easy_lang_switch`.
+| Platform | Ready to run | Archive |
+| --- | --- | --- |
+| macOS | `dist/Easy lang switch.app` | `dist/easy_lang_switch-macos.zip` |
+| Linux | `dist/easy_lang_switch-linux-<arch>` | `dist/easy_lang_switch-linux-<arch>.tar.gz` |
+
+Plain `cargo build --release` still produces `target/release/easy_lang_switch`; run
+`cargo test` to run the test suite.
 
 ### macOS
 
-Готовое приложение с иконкой (рекомендуется):
+The app bundle (recommended; `./tools/build.sh` puts it in `dist/`):
 
 ```sh
-./tools/make-app.sh ~/Applications     # или: sudo ./tools/make-app.sh /Applications
+./tools/make-app.sh ~/Applications     # or: sudo ./tools/make-app.sh /Applications
 open "$HOME/Applications/Easy lang switch.app"
 ```
 
-`Easy lang switch.app` — `LSUIElement`-приложение: в Dock иконки нет, в строке меню
-появляется иконка `⇄`. При первом запуске двойным кликом macOS попросит выдать
-разрешение **«Управление устройством и доступ к данным»** (в старых macOS —
-Accessibility / «Универсальный доступ»): System Settings → Privacy & Security →
-Accessibility → `+` → `Easy lang switch.app` → включить переключатель. Пункт трея с
-предупреждением открывает нужную панель сам; демон повторяет попытку запустить хоткей
-каждые 2 секунды, поэтому перезапуск после выдачи разрешения не нужен.
+`Easy lang switch.app` is an `LSUIElement` app: it has no Dock icon and only shows the
+`⇄` icon in the menu bar. On first launch from Finder macOS will ask for the
+**“Device Control and Data Access”** permission (called Accessibility on older macOS
+versions): System Settings → Privacy & Security → Accessibility → `+` → `Easy lang
+switch.app` → enable the toggle. The warning item in the tray menu opens that pane; the
+daemon retries starting the hotkey every 2 seconds, so no restart is needed after
+granting permission.
 
-Автозапуск — галочка «Запускать при входе» в трее либо:
+Autostart: tick “Start at login” in the tray menu, or:
 
 ```sh
 "$HOME/Applications/Easy lang switch.app/Contents/MacOS/easy_lang_switch" install
 ```
 
-Удаление автозапуска — снять галочку в трее или `easy_lang_switch uninstall`.
+To remove autostart, untick the tray item or run `easy_lang_switch uninstall`.
 
 <details>
-<summary>Запуск без .app (просто бинарь)</summary>
+<summary>Running the bare binary without the .app bundle</summary>
 
 ```sh
 sudo install -m 0755 target/release/easy_lang_switch /usr/local/bin/easy_lang_switch
@@ -74,177 +81,179 @@ easy_lang_switch doctor
 easy_lang_switch run
 ```
 
-Для LaunchAgent (`easy_lang_switch install`) разрешение нужно выдать самому бинарю
-`easy_lang_switch`; при запуске из Терминала разрешение берётся у Терминала. После
-пересборки неподписанного бинаря старую запись в списке разрешений нужно удалить (`−`)
-и добавить заново. Лог агента: `~/Library/Logs/easy_lang_switch.log`.
+When run from Terminal, the permission is attributed to Terminal; for the LaunchAgent
+(`easy_lang_switch install`) the `easy_lang_switch` binary itself needs the permission.
+After rebuilding an unsigned binary, remove the old entry (`−`) and add it again. Agent
+log: `~/Library/Logs/easy_lang_switch.log`.
 
 </details>
 
 ### Linux
 
-Нужны `pkg-config` и `libudev-dev`, а для работы — доступ к `/dev/input/event*` и
-`/dev/uinput`:
+Needs `pkg-config` and `libudev-dev` to build, and access to `/dev/input/event*` and
+`/dev/uinput` at runtime:
 
 ```sh
 cargo build --release
 sudo install -m 0755 target/release/easy_lang_switch /usr/local/bin/easy_lang_switch
-easy_lang_switch install          # systemd user unit + подсказки по udev
+easy_lang_switch install          # systemd user unit + udev hints
 sudo install -m 0644 ~/.config/easy_lang_switch/99-easy_lang_switch.rules /etc/udev/rules.d/99-easy_lang_switch.rules
 sudo udevadm control --reload-rules && sudo udevadm trigger
-# затем перелогиньтесь
+# then log out and back in
 easy_lang_switch doctor
 easy_lang_switch run
 ```
 
-- Хоткей и ввод работают через evdev/uinput, поэтому это не зависит от X11/Wayland.
-- Клипборд: `wl-clipboard-rs` на Wayland (нужен `wlr-data-control` / `ext-data-control`
-  в композиторе), иначе X11/XWayland-клипборд.
-- Трей — StatusNotifierItem (KSNI, без GTK); нужен хост StatusNotifier (KDE, XFCE,
-  Cinnamon, GNOME с расширением AppIndicator). Без него демон работает без иконки.
-- Смена раскладки: рекомендуется `xkb-switch` (`xkb-switch -s ru`); на GNOME без него
-  используется `Super+Space`; в остальных окружениях переключение пропускается — тогда
-  поставьте `switch_after = false`.
+- The hotkey and input injection use evdev/uinput, so they work on both X11 and Wayland.
+- Clipboard: `wl-clipboard-rs` on Wayland (requires `wlr-data-control` /
+  `ext-data-control` in the compositor), otherwise the X11/XWayland clipboard.
+- Tray: StatusNotifierItem (KSNI, no GTK). A StatusNotifier host is required (KDE,
+  XFCE, Cinnamon, GNOME with the AppIndicator extension); without one the daemon runs
+  headless.
+- Layout switching: `xkb-switch` is recommended (`xkb-switch -s ru`); on GNOME it falls
+  back to `Super+Space`, elsewhere switching is skipped with a warning — set
+  `switch_after = false` in that case.
 
-## Конфиг
+## Configuration
 
-`~/.config/easy_lang_switch/config.toml` (или `$XDG_CONFIG_HOME/easy_lang_switch/config.toml`,
-путь из `--config` / `EASY_LANG_SWITCH_CONFIG`). Файл создаётся с настройками по
-умолчанию при первом запуске.
+`~/.config/easy_lang_switch/config.toml` (or `$XDG_CONFIG_HOME/easy_lang_switch/config.toml`,
+or the path from `--config` / `EASY_LANG_SWITCH_CONFIG`). A default file is created on
+first run.
 
 ```toml
 [hotkey]
-combo = "ctrl+alt+z"        # ctrl/alt/shift/meta (+ cmd, opt, super), буквы, цифры, f1..f12, space, pause и т.п.
+combo = "ctrl+alt+z"        # ctrl/alt/shift/meta (+ cmd, opt, super), letters, digits, f1..f12, space, pause, etc.
 
 [layouts]
-pair = ["en", "ru-mac"]     # на Linux по умолчанию ["en", "ru"]
-switch_after = true         # переключать системную раскладку после конвертации
+pair = ["en", "ru-mac"]     # Linux default: ["en", "ru"]
+switch_after = true         # switch the system layout to the target after conversion
 
 [behavior]
 target = "auto"             # auto | selection | word
 max_word_len = 64
-insert_method = "auto"      # auto/ax — читать через Accessibility, paste — всегда вставка
-restore_clipboard = true    # возвращать прежнее содержимое клипборда
+insert_method = "auto"      # auto/ax — read via Accessibility, paste — always paste
+restore_clipboard = true    # restore the previous clipboard contents afterwards
 
 [exceptions]
-words = ["npm", "git", "ssh"]  # не конвертировать (без учёта регистра)
+words = ["npm", "git", "ssh"]  # never convert (case-insensitive)
 
 [ui]
-language = "auto"           # auto (язык системы) | ru | en
+language = "auto"           # auto (system locale) | ru | en
 ```
 
-- Свои раскладки — в `~/.config/easy_lang_switch/layouts/*.json` (формат как в
-  `assets/layouts/`); файл с существующим `id` заменяет встроенную раскладку.
-- `ru` — PC/xkb (он же `com.apple.keylayout.RussianWin`), `ru-mac` —
-  `com.apple.keylayout.Russian`; таблица `ru-mac` сверена с системным `UCKeyTranslate`.
-- Язык интерфейса: меню трея, предупреждение о разрешении, вывод `doctor`,
-  `install`/`uninstall`, `toggle`. По умолчанию `auto` — системная локаль (macOS
-  `AppleLanguages`, Linux `LC_ALL`/`LC_MESSAGES`/`LANG`). Технические логи и тексты
-  ошибок остаются на английском.
+- Custom layouts go to `~/.config/easy_lang_switch/layouts/*.json` (same format as
+  `assets/layouts/`); a file with an existing `id` replaces the built-in layout.
+- `ru` is the PC/xkb layout (`com.apple.keylayout.RussianWin`), `ru-mac` is
+  `com.apple.keylayout.Russian`; the `ru-mac` table was verified against the system
+  `UCKeyTranslate`.
+- UI language covers the tray menu, the permission warning, `doctor`, `install` /
+  `uninstall` and `toggle` output. `auto` uses the system locale (`AppleLanguages` on
+  macOS, `LC_ALL`/`LC_MESSAGES`/`LANG` on Linux). Technical logs and error messages stay
+  in English.
 
 ## CLI
 
 ```
-easy_lang_switch [--config PATH] [--no-tray] [run]  # демон с треем (по умолчанию)
-easy_lang_switch convert "ghbdtn"                   # офлайн-конвертация
+easy_lang_switch [--config PATH] [--no-tray] [run]  # daemon with tray (default)
+easy_lang_switch convert "ghbdtn"                   # offline conversion
 easy_lang_switch convert "hello ghbdtn" --word
 easy_lang_switch convert "привет" --from ru-mac --to en
-easy_lang_switch doctor                             # разрешения, клипборд, раскладки, конфиг, автозапуск
-easy_lang_switch toggle                             # конвертировать один раз (для хоткея DE)
+easy_lang_switch doctor                             # permissions, clipboard, layouts, config, autostart
+easy_lang_switch toggle                             # convert once (for a desktop shortcut)
 easy_lang_switch install | uninstall                # LaunchAgent / systemd user unit
 ```
 
-- `RUST_LOG=debug easy_lang_switch run` показывает, что прочитано, сконвертировано и
-  куда вставлено (полезно, если хоткей «молчит»).
-- `--no-tray` запускает демон без иконки. Трей можно отключить и при сборке:
+- `RUST_LOG=debug easy_lang_switch run` shows what was read, converted and pasted.
+- `--no-tray` runs the daemon without an icon. The tray can also be compiled out:
   `cargo build --release --no-default-features`.
-- `toggle` пригодится, если демону не выдают доступ к `/dev/input`: привяжите его к
-  комбинации в настройках рабочего стола (GNOME: Settings → Keyboard → Custom
-  Shortcuts; KDE: System Settings → Shortcuts).
-- Второй экземпляр `run` (например, ручной запуск при работающем LaunchAgent)
-  обнаруживает блокировку `easy_lang_switch.lock` рядом с конфигом и сразу выходит.
+- `toggle` is handy when the daemon cannot get `/dev/input` access: bind it to a
+  shortcut in your desktop settings (GNOME: Settings → Keyboard → Custom Shortcuts;
+  KDE: System Settings → Shortcuts).
+- A second `run` instance (e.g. a manual start while the LaunchAgent is running) sees
+  the `easy_lang_switch.lock` next to the config and exits immediately.
 
-## Как это работает
+## How it works
 
-1. Глобальный хоткей перехватывается на уровне ОС (CGEventTap на macOS, evdev на Linux).
-2. Из активного приложения читается выделение или текст перед курсором: на macOS —
-   через Accessibility API, на Linux — через `Ctrl+Insert`/`Ctrl+C` (на X11/Wayland) и
-   запись в клипборд.
-3. Каждый символ прогоняется через *физическую* клавишу: ищется в исходной раскладке и
-   заменяется символом с той же клавиши в целевой. Поэтому конвертируются и пунктуация,
-   и регистр.
-4. Текст заменяется вставкой через буфер обмена с сохранением и восстановлением
-   клипборда: `⌘V` на macOS, `Ctrl+V` через uinput на Linux. На macOS слово перед
-   курсором предварительно выделяется через AX (с проверкой, что приложение выделение
-   применило), иначе удаляется Backspace'ами; на Linux — Backspace × N + вставка.
-5. Если в выбранном направлении текст не меняется (системная раскладка «отстала» от
-   набранного), пробуется обратное направление.
-6. После конвертации системная раскладка переключается на целевую (`switch_after`).
-   Повторное нажатие возвращает исходный текст.
+1. The global hotkey is captured at the OS level (CGEventTap on macOS, evdev on Linux).
+2. The selection or text before the caret is read from the focused application: via
+   the Accessibility API on macOS, via `Ctrl+Insert`/`Ctrl+C` and the clipboard on
+   Linux.
+3. Every character is mapped through its *physical* key: it is looked up in the source
+   layout and replaced with the character on the same key in the target layout, so
+   punctuation and case are preserved.
+4. Replacement is done by pasting through the clipboard, saving and restoring its
+   previous contents: `⌘V` on macOS, `Ctrl+V` via uinput on Linux. On macOS the word
+   before the caret is first selected via AX (verified by reading the selection back),
+   otherwise deleted with Backspaces; on Linux it is Backspace × N plus paste.
+5. If the chosen direction leaves the text unchanged (the system layout lags behind
+   what was actually typed), the opposite direction is tried.
+6. After a successful conversion the system layout switches to the target
+   (`switch_after`). Pressing the hotkey again converts the text back.
 
-## Ограничения
+## Limitations
 
-- Приложения, не отдающие текст через Accessibility (часть Electron/Java, некоторые
-  терминалы), обслуживаются фолбэком: `⌥⇧←` + `⌘C` + вставка. В совсем закрытых
-  приложениях текст прочитать нельзя.
-- На macOS хоткей перехватывается и «съедается»; на Linux без `EVIOCGRAB` событие
-  доходит и до приложения — выбирайте свободную комбинацию.
-- На Linux копирование для чтения текста идёт через `Ctrl+Insert` (а не `Ctrl+C`,
-  который в терминале посылает SIGINT); в приложениях без поддержки `Ctrl+Insert`
-  хоткей ничего не сделает.
-- Большие документы на macOS: `AXValue` читается целиком при каждом нажатии; для очень
-  длинных текстов возможны задержки.
-- Если конвертировать нечего, при фолбэке на macOS слово может остаться выделенным.
-- Цифры и символы, одинаковые в обеих раскладках, остаются как есть; «смешанные» слова
-  конвертируются посимвольно.
-- На неподписанном macOS-бинаре разрешение привязано к пути и подписи: после
-  переустановки в другой путь (или пересборки) его нужно выдать заново.
-- Автопереключение при наборе (без хоткея) не реализовано.
+- Apps that do not expose their text through Accessibility (some Electron/Java apps,
+  some terminals) use a clipboard fallback (`⌥⇧←` + `⌘C` + paste). Completely closed
+  apps cannot be read.
+- On macOS the hotkey is swallowed; on Linux, without `EVIOCGRAB`, the key press also
+  reaches the app, so pick a free combination.
+- On Linux, copying for capture uses `Ctrl+Insert` (not `Ctrl+C`, which sends SIGINT in
+  a terminal); in apps without `Ctrl+Insert` support the hotkey does nothing.
+- Large documents on macOS: `AXValue` is read in full on every hotkey press; very long
+  texts may cause delays.
+- When there is nothing to convert, the word may stay selected after the macOS
+  clipboard fallback.
+- Digits and symbols shared by both layouts stay as they are; mixed words are converted
+  character by character.
+- With an unsigned macOS binary the permission is tied to its path and signature;
+  after reinstalling elsewhere (or rebuilding) it has to be granted again.
+- Automatic layout correction while typing (without the hotkey) is not implemented.
 
-## Разработка
+## Development
 
 ```sh
-cargo test                              # 47 тестов: ядро, поток, клавиши, i18n, LaunchAgent
+cargo test                              # 47 tests: core, flow, keys, i18n, LaunchAgent
 cargo clippy --all-targets -- -D warnings
 cargo fmt --all -- --check
 
-# проверка Linux-кода без Linux-машины (нужен pkg-config-шим для libudev):
+# check the Linux code without a Linux machine (needs a pkg-config shim for libudev):
 rustup target add x86_64-unknown-linux-gnu
 cargo check --target x86_64-unknown-linux-gnu
 
-# сверка русской раскладки macOS с системной:
+# verify the macOS Russian layout against the system one:
 cc -framework Carbon tools/dump-layout.c -o /tmp/dump-layout && /tmp/dump-layout
 
-# иконка приложения:
+# app icon:
 python3 tools/make-icon.py assets/icons/easy_lang_switch-1024.png --icns assets/AppIcon.icns
 ```
 
-CI (`.github/workflows/ci.yml`): на каждый push/PR — `fmt`, `clippy -D warnings`, тесты
-и release-сборка на macOS и Linux; артефакты — `easy_lang_switch.app.zip` и
-Linux-бинарь.
+CI (`.github/workflows/ci.yml`): on every push/PR — `fmt`, `clippy -D warnings`, tests
+and `./tools/build.sh` on macOS and Linux; artifacts are `easy_lang_switch-macos.zip`
+and the Linux binary with its `.tar.gz`.
 
-### Структура
+### Layout
 
 ```
-crates/easy-lang-switch-core       раскладки, конвертер, границы слов, конфиг, парсинг хоткея
-crates/easy-lang-switch-platform   trait Platform + macOS (AX/CGEvent/TIS) и Linux (evdev/uinput)
-crates/easy-lang-switch-daemon     CLI (clap), поток конвертации, трей, i18n, установка сервиса
-assets/                            раскладки, шаблоны LaunchAgent/systemd/udev, иконка
-tools/dump-layout.c                дамп раскладок macOS через UCKeyTranslate
-tools/make-app.sh                  сборка Easy lang switch.app
-tools/make-icon.py                 генерация иконки приложения
+crates/easy-lang-switch-core       layouts, converter, word splitting, config, hotkey parsing
+crates/easy-lang-switch-platform   Platform trait + macOS (AX/CGEvent/TIS) and Linux (evdev/uinput)
+crates/easy-lang-switch-daemon     CLI (clap), conversion flow, tray, i18n, service installation
+assets/                            layouts, LaunchAgent/systemd/udev templates, app icon
+tools/dump-layout.c                macOS layout dump via UCKeyTranslate
+tools/build.sh                     builds release + ready-to-run files in dist/
+tools/make-app.sh                  builds Easy lang switch.app
+tools/make-icon.py                 generates the app icon
 ```
 
-### Что проверено
+### What has been verified
 
-- `cargo test`: 47 тестов — конвертация (пунктуация, регистр, обратимость), разбор
-  хоткея, конфиг, границы слов, поток конвертации на mock-платформе, таблица клавиш,
-  сопоставление macOS input source, запись/удаление LaunchAgent и выбор языка.
-- На macOS запускались `convert`, `toggle`, `doctor`, `run` (с треем и без), сборка
-  `Easy lang switch.app`; второй экземпляр корректно выходит по блокировке.
-- Linux-код собирается и проходит clippy (`--target x86_64-unknown-linux-gnu`),
-  включая трей на KSNI.
+- `cargo test`: 47 tests — conversion (punctuation, case, reversibility), hotkey
+  parsing, config, word boundaries, conversion flow on a mock platform, key tables,
+  macOS input source mapping, LaunchAgent write/remove and language selection.
+- On macOS: `convert`, `toggle`, `doctor`, `run` (with and without tray) and the
+  `Easy lang switch.app` build were exercised; a second instance exits via the lock.
+- The Linux code compiles and passes clippy (`--target x86_64-unknown-linux-gnu`),
+  including the KSNI tray.
 
-Живьём на реальных приложениях и на Linux-железе ещё не проверялись: доставка хоткея,
-вставка в конкретных приложениях, клики по меню трея и старт LaunchAgent/systemd-юнита
-при входе в систему. `easy_lang_switch doctor` показывает, чего не хватает.
+Not yet verified live on real applications or on Linux hardware: hotkey delivery,
+pasting in specific apps, tray menu clicks and LaunchAgent/systemd startup at login.
+`easy_lang_switch doctor` reports what is missing.
