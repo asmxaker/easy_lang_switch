@@ -47,6 +47,15 @@ Requires Rust stable 1.92+. Build and collect ready-to-run files in `dist/`:
 Plain `cargo build --release` still produces `target/release/easy_lang_switch`; run
 `cargo test` to run the test suite.
 
+Prebuilt files for tagged versions are attached to
+[GitHub Releases](https://github.com/asmxaker/easy_lang_switch/releases):
+
+| Asset | Platform |
+| --- | --- |
+| `easy_lang_switch-macos.zip` | macOS app bundle (`Easy lang switch.app`, arm64) |
+| `easy_lang_switch-linux-x86_64` | Linux x86_64 binary |
+| `easy_lang_switch-linux-x86_64.tar.gz` | the same Linux binary, archived |
+
 ### macOS
 
 The app bundle (recommended; `./tools/build.sh` puts it in `dist/`):
@@ -230,6 +239,11 @@ python3 tools/make-icon.py assets/icons/easy_lang_switch-1024.png --icns assets/
 CI (`.github/workflows/ci.yml`): on every push/PR — `fmt`, `clippy -D warnings`, tests
 and `./tools/build.sh` on macOS and Linux; artifacts are `easy_lang_switch-macos.zip`
 and the Linux binary with its `.tar.gz`.
+
+Release (`.github/workflows/release.yml`): on a `v*` tag (or manually via
+`workflow_dispatch` with a tag name) builds the same files and uploads them as assets
+of the GitHub release: `easy_lang_switch-macos.zip`,
+`easy_lang_switch-linux-x86_64` and `easy_lang_switch-linux-x86_64.tar.gz`.
 
 ### Layout
 
