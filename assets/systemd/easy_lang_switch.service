@@ -1,6 +1,6 @@
-# Template used by `punto install`; @EXE@ is replaced with the absolute binary path.
+# Template used by `easy_lang_switch install`; @EXE@ is replaced with the absolute binary path.
 [Unit]
-Description=punto layout switcher
+Description=easy_lang_switch layout switcher
 After=graphical-session.target
 
 [Service]

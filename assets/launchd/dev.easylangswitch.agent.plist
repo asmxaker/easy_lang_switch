@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Template used by `punto install`; @EXE@ and @LOG@ are replaced with absolute paths. -->
+<!-- Template used by `easy_lang_switch install`; @EXE@ and @LOG@ are replaced with absolute paths. -->
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>dev.punto.agent</string>
+  <key>Label</key><string>dev.easylangswitch.agent</string>
   <key>ProgramArguments</key>
   <array>
     <string>@EXE@</string>

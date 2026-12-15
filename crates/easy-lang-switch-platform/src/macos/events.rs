@@ -12,7 +12,7 @@ use core_graphics::event::{
 };
 use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
 
-use punto_core::Modifiers;
+use easy_lang_switch_core::Modifiers;
 
 use crate::keys;
 use crate::TriggerHandler;
@@ -133,14 +133,17 @@ pub fn backspace(times: usize) -> Result<()> {
 }
 
 /// Resolves the keycode for a combo key through the US layout.
-pub fn keycode_for_combo(combo: &punto_core::Combo, en: &punto_core::Layout) -> Option<u16> {
+pub fn keycode_for_combo(
+    combo: &easy_lang_switch_core::Combo,
+    en: &easy_lang_switch_core::Layout,
+) -> Option<u16> {
     match &combo.key {
-        punto_core::ComboKey::Char(ch) => {
+        easy_lang_switch_core::ComboKey::Char(ch) => {
             let id = keys::id_for_char(en, *ch)?;
             keys::from_id(id).map(|key| key.mac)
         }
-        punto_core::ComboKey::Function(n) => keys::mac_function(*n),
-        punto_core::ComboKey::Named(named) => keys::mac_named(*named),
+        easy_lang_switch_core::ComboKey::Function(n) => keys::mac_function(*n),
+        easy_lang_switch_core::ComboKey::Named(named) => keys::mac_named(*named),
     }
 }
 
@@ -148,7 +151,11 @@ pub fn keycode_for_combo(combo: &punto_core::Combo, en: &punto_core::Layout) -> 
 ///
 /// The matching key-down is swallowed, so the hotkey does not reach the
 /// focused application.
-pub fn listen(combo: &punto_core::Combo, keycode: u16, handler: TriggerHandler) -> Result<()> {
+pub fn listen(
+    combo: &easy_lang_switch_core::Combo,
+    keycode: u16,
+    handler: TriggerHandler,
+) -> Result<()> {
     let expected = flags_for(&combo.mods);
     let expected_bits = expected.bits() & MOD_MASK;
     let handler = Mutex::new(handler);
@@ -184,6 +191,6 @@ pub fn listen(combo: &punto_core::Combo, keycode: u16, handler: TriggerHandler) 
     );
 
     result.map_err(|_| {
-        anyhow!("cannot install the hotkey event tap: grant Accessibility permission to punto")
+        anyhow!("cannot install the hotkey event tap: grant Accessibility permission to easy_lang_switch")
     })
 }

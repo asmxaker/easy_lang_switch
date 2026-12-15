@@ -1,4 +1,4 @@
-# punto
+# easy_lang_switch
 
 Кроссплатформенный (macOS + Linux) переключатель раскладки уже написанного текста.
 Нажал хоткей — последнее слово перед курсором (или выделение) конвертируется в другую
@@ -35,60 +35,60 @@ cargo build --release
 cargo test
 ```
 
-Бинарь: `target/release/punto`.
+Бинарь: `target/release/easy_lang_switch`.
 
 ### macOS
 
 1. Скопируйте бинарь в стабильный путь (важно: разрешение Accessibility привязано к
    бинарю):
    ```sh
-   sudo install -m 0755 target/release/punto /usr/local/bin/punto
+   sudo install -m 0755 target/release/easy_lang_switch /usr/local/bin/easy_lang_switch
    ```
-2. Запустите `punto doctor` — он покажет, чего не хватает.
+2. Запустите `easy_lang_switch doctor` — он покажет, чего не хватает.
 3. Выдайте разрешение на управление компьютером (Accessibility):
-   System Settings → Privacy & Security → Accessibility → «+» → `/usr/local/bin/punto` →
+   System Settings → Privacy & Security → Accessibility → «+» → `/usr/local/bin/easy_lang_switch` →
    включите переключатель. В русской локали это «Конфиденциальность и безопасность →
    Универсальный доступ», а в macOS 27 раздел переименован в «Управление устройством и
    доступ к данным» (Device Control and Data Access) — пункт трея с предупреждением
-   открывает нужную панель сам. При первом `punto run` система также сама предложит
+   открывает нужную панель сам. При первом `easy_lang_switch run` система также сама предложит
    добавить бинарь.
-   Важно: при запуске `punto run` из Терминала разрешение берётся у Терминала; для
-   автозапуска (LaunchAgent) разрешение нужно выдать самому бинарю `punto`. После
+   Важно: при запуске `easy_lang_switch run` из Терминала разрешение берётся у Терминала; для
+   автозапуска (LaunchAgent) разрешение нужно выдать самому бинарю `easy_lang_switch`. После
    пересборки неподписанного бинаря старую запись в списке нужно удалить (`−`) и
    добавить заново. Демон сам повторяет попытку запустить хоткей каждые 2 секунды,
    так что перезапуск после выдачи разрешения не обязателен.
-4. `punto run` — в строке меню появляется иконка `⇄`, а хоткей `⌃⌥Z` конвертирует слово
+4. `easy_lang_switch run` — в строке меню появляется иконка `⇄`, а хоткей `⌃⌥Z` конвертирует слово
    под курсором.
-5. Автозапуск: пункт «Запускать при входе» в меню трея или `punto install` (создаёт
-   `~/Library/LaunchAgents/dev.punto.agent.plist` и сразу запускает демон, логи в
-   `~/Library/Logs/punto.log`). Удаление: `punto uninstall` или снять галочку в трее.
+5. Автозапуск: пункт «Запускать при входе» в меню трея или `easy_lang_switch install` (создаёт
+   `~/Library/LaunchAgents/dev.easylangswitch.agent.plist` и сразу запускает демон, логи в
+   `~/Library/Logs/easy_lang_switch.log`). Удаление: `easy_lang_switch uninstall` или снять галочку в трее.
 
 ### Приложение с иконкой (macOS)
 
-Чтобы punto был обычным приложением в «Программах» / Launchpad, со своей иконкой:
+Чтобы easy_lang_switch был обычным приложением в «Программах» / Launchpad, со своей иконкой:
 
 ```sh
-./tools/make-app.sh                # соберёт dist/Punto.app
+./tools/make-app.sh                # соберёт dist/easy_lang_switch.app
 ./tools/make-app.sh ~/Applications # установит в ~/Applications (без sudo)
 sudo ./tools/make-app.sh /Applications
-open ~/Applications/Punto.app      # или двойной клик в Launchpad
+open ~/Applications/easy_lang_switch.app      # или двойной клик в Launchpad
 ```
 
-`Punto.app` — это `LSUIElement`-приложение: в Dock иконки нет, при запуске появляется
-только иконка `⇄` в строке меню. Перед запуском остановите `punto run` из терминала
-(`Ctrl+C`), иначе второй экземпляр увидит `punto.lock` и сразу выйдет. Приложение
-подписано ad-hoc с идентификатором `dev.punto.app`, поэтому при первом запуске
+`easy_lang_switch.app` — это `LSUIElement`-приложение: в Dock иконки нет, при запуске появляется
+только иконка `⇄` в строке меню. Перед запуском остановите `easy_lang_switch run` из терминала
+(`Ctrl+C`), иначе второй экземпляр увидит `easy_lang_switch.lock` и сразу выйдет. Приложение
+подписано ad-hoc с идентификатором `dev.easylangswitch.app`, поэтому при первом запуске
 двойным кликом (не из терминала) macOS попросит выдать ему разрешение в
 «Конфиденциальность и безопасность → Управление устройством и доступ к данным»
 (пункт трея с предупреждением открывает эту панель). Автозапуск из трея или:
 
 ```sh
-~/Applications/Punto.app/Contents/MacOS/punto install
+~/Applications/easy_lang_switch.app/Contents/MacOS/easy_lang_switch install
 ```
 
 Иконка рисуется скриптом `tools/make-icon.py` (исходник —
-`assets/icons/punto-1024.png`, готовый `assets/AppIcon.icns` уже в репозитории;
-пересобрать: `python3 tools/make-icon.py assets/icons/punto-1024.png --icns assets/AppIcon.icns`).
+`assets/icons/easy_lang_switch-1024.png`, готовый `assets/AppIcon.icns` уже в репозитории;
+пересобрать: `python3 tools/make-icon.py assets/icons/easy_lang_switch-1024.png --icns assets/AppIcon.icns`).
 
 ### Linux
 
@@ -97,13 +97,13 @@ open ~/Applications/Punto.app      # или двойной клик в Launchpad
 
 ```sh
 cargo build --release
-sudo install -m 0755 target/release/punto /usr/local/bin/punto
-punto install          # systemd user unit + подсказки по udev
-sudo install -m 0644 ~/.config/punto/99-punto.rules /etc/udev/rules.d/99-punto.rules
+sudo install -m 0755 target/release/easy_lang_switch /usr/local/bin/easy_lang_switch
+easy_lang_switch install          # systemd user unit + подсказки по udev
+sudo install -m 0644 ~/.config/easy_lang_switch/99-easy_lang_switch.rules /etc/udev/rules.d/99-easy_lang_switch.rules
 sudo udevadm control --reload-rules && sudo udevadm trigger
 # затем перелогиньтесь
-punto doctor
-punto run
+easy_lang_switch doctor
+easy_lang_switch run
 ```
 
 Wayland: хоткей и ввод работают через evdev/uinput (не через X11-only API).
@@ -123,8 +123,8 @@ CLI.
 
 ## Конфиг
 
-`~/.config/punto/config.toml` (или `$XDG_CONFIG_HOME/punto/config.toml`, путь из
-`--config` / `PUNTO_CONFIG`):
+`~/.config/easy_lang_switch/config.toml` (или `$XDG_CONFIG_HOME/easy_lang_switch/config.toml`, путь из
+`--config` / `EASY_LANG_SWITCH_CONFIG`):
 
 ```toml
 [hotkey]
@@ -142,9 +142,18 @@ restore_clipboard = true    # возвращать прежнее содержи
 
 [exceptions]
 words = ["npm", "git", "ssh"]  # не конвертировать (без учёта регистра)
+
+[ui]
+language = "auto"           # auto (язык системы) | ru | en
 ```
 
-Свои раскладки кладутся в `~/.config/punto/layouts/*.json` (тот же формат, что в
+Интерфейс переведён на русский и английский: меню трея, предупреждение о разрешении,
+вывод `doctor`, `install`/`uninstall`, `toggle` и установщика. Язык по умолчанию
+`auto` — берётся системная локаль (macOS `AppleLanguages`, Linux `LC_ALL`/
+`LC_MESSAGES`/`LANG`); принудительно: `language = "ru"` или `"en"`. Технические
+логи и тексты ошибок остаются на английском.
+
+Свои раскладки кладутся в `~/.config/easy_lang_switch/layouts/*.json` (тот же формат, что в
 `assets/layouts/`); файл с существующим `id` заменяет встроенную раскладку.
 
 ## Трей и автозапуск
@@ -159,9 +168,9 @@ words = ["npm", "git", "ssh"]  # не конвертировать (без уч�
 - **Открыть конфиг…** — открывает `config.toml` в редакторе по умолчанию.
 - **Выход** — завершает демон.
 
-`punto run --no-tray` запускает демон без иконки. Второй экземпляр `punto run`
+`easy_lang_switch run --no-tray` запускает демон без иконки. Второй экземпляр `easy_lang_switch run`
 (например, при одновременном ручном запуске и LaunchAgent) обнаруживает блокировку
-`punto.lock` рядом с конфигом и сразу выходит, поэтому хоткей не срабатывает дважды.
+`easy_lang_switch.lock` рядом с конфигом и сразу выходит, поэтому хоткей не срабатывает дважды.
 
 Трей можно отключить при сборке: `cargo build --release --no-default-features`
 (останется только CLI и хоткей).
@@ -169,19 +178,19 @@ words = ["npm", "git", "ssh"]  # не конвертировать (без уч�
 ## CLI
 
 ```
-punto [--config PATH] [--no-tray] [run]  # демон с треем (по умолчанию)
-punto convert "ghbdtn"             # офлайн-конвертация, без приложений
-punto convert "hello ghbdtn" --word
-punto convert "привет" --from ru-mac --to en
-punto doctor                       # разрешения, клипборд, раскладки, конфиг, автозапуск
-punto toggle                       # конвертировать один раз (для хоткея DE)
-punto install | uninstall          # LaunchAgent / systemd user unit (+ запуск/остановка)
+easy_lang_switch [--config PATH] [--no-tray] [run]  # демон с треем (по умолчанию)
+easy_lang_switch convert "ghbdtn"             # офлайн-конвертация, без приложений
+easy_lang_switch convert "hello ghbdtn" --word
+easy_lang_switch convert "привет" --from ru-mac --to en
+easy_lang_switch doctor                       # разрешения, клипборд, раскладки, конфиг, автозапуск
+easy_lang_switch toggle                       # конвертировать один раз (для хоткея DE)
+easy_lang_switch install | uninstall          # LaunchAgent / systemd user unit (+ запуск/остановка)
 ```
 
-`RUST_LOG=debug punto run` показывает, что именно прочитано, сконвертировано и куда
+`RUST_LOG=debug easy_lang_switch run` показывает, что именно прочитано, сконвертировано и куда
 вставлено (полезно, если хоткей «молчит»).
 
-`punto toggle` пригодится, если демону не выдают доступ к `/dev/input` (Wayland,
+`easy_lang_switch toggle` пригодится, если демону не выдают доступ к `/dev/input` (Wayland,
 GNOME/KDE): привяжите его к собственной комбинации в настройках рабочего стола
 (GNOME: Settings → Keyboard → Custom Shortcuts; KDE: System Settings → Shortcuts) —
 фокус остаётся в приложении, и замена работает как обычно.
@@ -209,10 +218,11 @@ GNOME/KDE): привяжите его к собственной комбинац
 
 ## Что проверено
 
-- `cargo test`: 45 тестов — конвертация (включая пунктуацию, регистр и обратимость),
+- `cargo test`: 47 тестов — конвертация (включая пунктуацию, регистр и обратимость),
   разбор хоткея, конфиг, границы слов, поток конвертации на mock-платформе, таблица
-  клавиш, сопоставление macOS input source и запись/удаление LaunchAgent.
-- `punto convert`, `punto toggle`, `punto doctor` и `punto run` (с треем и без)
+  клавиш, сопоставление macOS input source, запись/удаление LaunchAgent и выбор языка
+  интерфейса.
+- `easy_lang_switch convert`, `easy_lang_switch toggle`, `easy_lang_switch doctor` и `easy_lang_switch run` (с треем и без)
   запускались на macOS; второй экземпляр корректно выходит по блокировке.
 - Linux-код собирается и проходит clippy (`cargo check/clippy --target
   x86_64-unknown-linux-gnu`), включая трей на KSNI.
@@ -220,7 +230,7 @@ GNOME/KDE): привяжите его к собственной комбинац
 Живьём (с выданными разрешениями и реальными приложениями) ещё не проверялись:
 хоткей, чтение текста через AX/клипборд, вставка, клики по меню трея и запуск
 LaunchAgent/systemd-юнита при реальном входе в систему — это требует ручной проверки
-на целевой машине; `punto doctor` показывает, чего не хватает.
+на целевой машине; `easy_lang_switch doctor` показывает, чего не хватает.
 
 ## Разработка
 
@@ -240,9 +250,11 @@ cc -framework Carbon tools/dump-layout.c -o /tmp/dump-layout && /tmp/dump-layout
 Структура:
 
 ```
-crates/punto-core       раскладки, конвертер, границы слов, конфиг, парсинг хоткея
-crates/punto-platform   trait Platform + macOS (AX/CGEvent/TIS) и Linux (evdev/uinput)
-crates/punto-daemon     CLI (clap), поток конвертации, трей, установка сервиса
-assets/                 раскладки и шаблоны сервисов
+crates/easy-lang-switch-core       раскладки, конвертер, границы слов, конфиг, парсинг хоткея
+crates/easy-lang-switch-platform   trait Platform + macOS (AX/CGEvent/TIS) и Linux (evdev/uinput)
+crates/easy-lang-switch-daemon     CLI (clap), поток конвертации, трей, i18n, установка сервиса
+assets/                 раскладки, шаблоны сервисов, иконка приложения
 tools/dump-layout.c     дамп раскладок macOS через UCKeyTranslate
+tools/make-app.sh       сборка easy_lang_switch.app (macOS)
+tools/make-icon.py      генерация иконки приложения
 ```

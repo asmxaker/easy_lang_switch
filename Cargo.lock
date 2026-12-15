@@ -650,6 +650,47 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 
 [[package]]
+name = "easy-lang-switch-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "toml 0.8.23",
+]
+
+[[package]]
+name = "easy-lang-switch-daemon"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "easy-lang-switch-core",
+ "easy-lang-switch-platform",
+ "tao",
+ "tracing",
+ "tracing-subscriber",
+ "tray-icon",
+]
+
+[[package]]
+name = "easy-lang-switch-platform"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "arboard",
+ "core-foundation",
+ "core-graphics",
+ "easy-lang-switch-core",
+ "evdev",
+ "objc2-application-services",
+ "objc2-core-foundation",
+ "tracing",
+ "uinput",
+ "wl-clipboard-rs",
+]
+
+[[package]]
 name = "endi"
 version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2084,47 +2125,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
-]
-
-[[package]]
-name = "punto-core"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "toml 0.8.23",
-]
-
-[[package]]
-name = "punto-daemon"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "punto-core",
- "punto-platform",
- "tao",
- "tracing",
- "tracing-subscriber",
- "tray-icon",
-]
-
-[[package]]
-name = "punto-platform"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "arboard",
- "core-foundation",
- "core-graphics",
- "evdev",
- "objc2-application-services",
- "objc2-core-foundation",
- "punto-core",
- "tracing",
- "uinput",
- "wl-clipboard-rs",
 ]
 
 [[package]]

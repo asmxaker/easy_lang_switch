@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/punto-core", "crates/punto-platform", "crates/punto-daemon"]
+members = ["crates/easy-lang-switch-core", "crates/easy-lang-switch-platform", "crates/easy-lang-switch-daemon"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,8 +9,8 @@ license = "MIT"
 rust-version = "1.92"
 
 [workspace.dependencies]
-punto-core = { path = "crates/punto-core" }
-punto-platform = { path = "crates/punto-platform" }
+easy-lang-switch-core = { path = "crates/easy-lang-switch-core" }
+easy-lang-switch-platform = { path = "crates/easy-lang-switch-platform" }
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"
 anyhow = "1"

@@ -2,7 +2,7 @@
 
 use anyhow::{bail, Result};
 
-use punto_core::Combo;
+use easy_lang_switch_core::Combo;
 
 use crate::{Capture, Check, Platform, TriggerHandler};
 

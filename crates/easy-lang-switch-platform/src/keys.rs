@@ -4,7 +4,7 @@
 
 #![allow(dead_code)]
 
-use punto_core::{ComboKey, NamedKey};
+use easy_lang_switch_core::{ComboKey, NamedKey};
 
 #[derive(Debug, Clone, Copy)]
 pub struct KeyDef {
@@ -341,12 +341,12 @@ pub fn linux_function(n: u8) -> Option<u16> {
 }
 
 /// Key id for a combo key, resolved through the US layout.
-pub fn id_for_char(en: &punto_core::Layout, ch: char) -> Option<&'static str> {
+pub fn id_for_char(en: &easy_lang_switch_core::Layout, ch: char) -> Option<&'static str> {
     let hit = en.key_for(ch)?;
     from_id(hit.key).map(|key| key.id)
 }
 
-pub fn combo_id(en: &punto_core::Layout, key: &ComboKey) -> Option<&'static str> {
+pub fn combo_id(en: &easy_lang_switch_core::Layout, key: &ComboKey) -> Option<&'static str> {
     match key {
         ComboKey::Char(ch) => id_for_char(en, *ch),
         ComboKey::Function(_) | ComboKey::Named(_) => None,
@@ -370,7 +370,7 @@ mod tests {
 
     #[test]
     fn layout_ids_match_table() {
-        let set = punto_core::LayoutSet::builtin();
+        let set = easy_lang_switch_core::LayoutSet::builtin();
         let en = set.get("en").unwrap();
         for (id, _) in en.keys() {
             assert!(from_id(id).is_some(), "no physical key for layout id {id}");

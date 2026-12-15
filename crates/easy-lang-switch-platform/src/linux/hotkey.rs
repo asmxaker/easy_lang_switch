@@ -4,8 +4,8 @@
 use std::sync::{Arc, Mutex};
 
 use anyhow::{bail, Result};
+use easy_lang_switch_core::Modifiers;
 use evdev::{Device, EventType, KeyCode};
-use punto_core::Modifiers;
 
 use crate::TriggerHandler;
 
@@ -44,13 +44,13 @@ pub fn listen(keycode: u16, expected: Modifiers, handler: TriggerHandler) -> Res
             continue;
         }
         let name = device.name().unwrap_or("<unnamed>").to_string();
-        if name.contains("punto") {
+        if name.contains("easy_lang_switch") {
             continue;
         }
         tracing::info!(device = %path.display(), name = %name, "listening for the hotkey");
         let handler = Arc::clone(&handler);
         std::thread::Builder::new()
-            .name("punto-hotkey".to_string())
+            .name("easy-lang-switch-hotkey".to_string())
             .spawn(move || monitor(device, keycode, expected, handler))?;
         watched += 1;
     }
@@ -58,7 +58,7 @@ pub fn listen(keycode: u16, expected: Modifiers, handler: TriggerHandler) -> Res
     if watched == 0 {
         bail!(
             "no keyboard devices are readable: add the udev rule and join the `input` group \
-             (`punto install` prints the commands)"
+             (`easy_lang_switch install` prints the commands)"
         );
     }
 

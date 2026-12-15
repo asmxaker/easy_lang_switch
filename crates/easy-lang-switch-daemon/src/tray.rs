@@ -58,16 +58,26 @@ fn build(
     quit: Arc<dyn Fn() + Send + Sync>,
 ) -> Result<TrayIcon> {
     let menu = Menu::new();
-    let convert = MenuItem::with_id(MENU_CONVERT, "Преобразовать слово", true, None);
+    let convert = MenuItem::with_id(
+        MENU_CONVERT,
+        crate::i18n::t("Преобразовать слово", "Convert word"),
+        true,
+        None,
+    );
     let autostart = CheckMenuItem::with_id(
         MENU_AUTOSTART,
-        "Запускать при входе",
+        crate::i18n::t("Запускать при входе", "Start at login"),
         true,
         status.autostart,
         None,
     );
-    let config = MenuItem::with_id(MENU_CONFIG, "Открыть конфиг…", true, None);
-    let quit_item = MenuItem::with_id(MENU_QUIT, "Выход", true, None);
+    let config = MenuItem::with_id(
+        MENU_CONFIG,
+        crate::i18n::t("Открыть конфиг…", "Open config…"),
+        true,
+        None,
+    );
+    let quit_item = MenuItem::with_id(MENU_QUIT, crate::i18n::t("Выход", "Quit"), true, None);
 
     if let Some(notice) = &status.notice {
         // Clickable: opens System Settings, so the warning is not a dead grey line.
@@ -106,14 +116,14 @@ fn build(
         None => state.tooltip.clone(),
     };
     let builder = TrayIconBuilder::new()
-        .with_id("dev.punto.tray")
+        .with_id("dev.easylangswitch.tray")
         .with_menu(Box::new(menu))
         .with_tooltip(&tooltip);
 
     #[cfg(target_os = "macos")]
     let builder = builder
         .with_icon_templated(icon)
-        .with_autosave_name("dev.punto.tray");
+        .with_autosave_name("dev.easylangswitch.tray");
 
     #[cfg(not(target_os = "macos"))]
     let builder = builder.with_icon(icon);

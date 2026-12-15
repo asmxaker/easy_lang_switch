@@ -1,7 +1,7 @@
-# udev rules for punto on Linux.
+# udev rules for easy_lang_switch on Linux.
 #
 # Install with:
-#   sudo install -m 0644 99-punto.rules /etc/udev/rules.d/99-punto.rules
+#   sudo install -m 0644 99-easy_lang_switch.rules /etc/udev/rules.d/99-easy_lang_switch.rules
 #   sudo udevadm control --reload-rules && sudo udevadm trigger
 #
 # Then log out and back in so the session picks up the new ACLs/groups.

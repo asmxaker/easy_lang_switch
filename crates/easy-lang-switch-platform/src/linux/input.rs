@@ -16,12 +16,12 @@ impl VirtualKeyboard {
     pub fn new() -> Result<Self> {
         let device = uinput::default()
             .context("cannot open /dev/uinput")?
-            .name("punto virtual keyboard")?
+            .name("easy_lang_switch virtual keyboard")?
             .event(Keyboard::All)?
             .create()
             .context(
                 "cannot create a virtual keyboard: add the udev rule and join the `input` group \
-                 (`punto install` prints the commands)",
+                 (`easy_lang_switch install` prints the commands)",
             )?;
         Ok(Self { device })
     }

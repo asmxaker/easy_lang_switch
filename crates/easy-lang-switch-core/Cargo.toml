@@ -1,5 +1,5 @@
 [package]
-name = "punto-core"
+name = "easy-lang-switch-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

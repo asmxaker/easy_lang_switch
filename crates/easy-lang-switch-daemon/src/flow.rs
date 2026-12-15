@@ -6,11 +6,11 @@ use std::sync::Arc;
 
 use anyhow::{Context, Result};
 
-use punto_core::config::{Config, InsertMethod, Target};
-use punto_core::layout::LayoutSet;
-use punto_core::{convert, split_trailing_word};
+use easy_lang_switch_core::config::{Config, InsertMethod, Target};
+use easy_lang_switch_core::layout::LayoutSet;
+use easy_lang_switch_core::{convert, split_trailing_word};
 
-use punto_platform::{Capture, Options, Platform};
+use easy_lang_switch_platform::{Capture, Options, Platform};
 
 /// Runtime switches that are not part of the config file.
 #[derive(Debug, Clone, Copy)]
@@ -58,19 +58,26 @@ pub fn convert_once(
 
     let capture = platform.capture(config.behavior.max_word_len)?;
     if capture.is_empty() {
-        return Ok(Outcome::Skipped("nothing to read from the focused app"));
+        return Ok(Outcome::Skipped(crate::i18n::t(
+            "нечего читать из активного приложения",
+            "nothing to read from the focused app",
+        )));
     }
 
     match capture {
         Capture::Selection(text) => {
             if config.behavior.target == Target::Word {
-                return Ok(Outcome::Skipped("text is selected but target = word"));
+                return Ok(Outcome::Skipped(crate::i18n::t(
+                    "выделен текст, но target = word",
+                    "text is selected but target = word",
+                )));
             }
             let Some((converted, source, target)) = try_convert(&text, &from_id, &to_id, layouts)?
             else {
-                return Ok(Outcome::Skipped(
+                return Ok(Outcome::Skipped(crate::i18n::t(
+                    "выделение не переводится в другую раскладку",
                     "selection does not map to the other layout",
-                ));
+                )));
             };
             platform.replace_selection(&converted)?;
             finish(
@@ -80,7 +87,7 @@ pub fn convert_once(
                 Outcome::Converted {
                     from: source.to_string(),
                     to: target.to_string(),
-                    scope: "selection",
+                    scope: crate::i18n::t("выделение", "selection"),
                     original: text,
                     converted,
                 },
@@ -88,18 +95,30 @@ pub fn convert_once(
         }
         Capture::Prefix(text) => {
             if config.behavior.target == Target::Selection {
-                return Ok(Outcome::Skipped("no selection and target = selection"));
+                return Ok(Outcome::Skipped(crate::i18n::t(
+                    "нет выделения, а target = selection",
+                    "no selection and target = selection",
+                )));
             }
             let (_, word) = split_trailing_word(&text, config.behavior.max_word_len);
             if word.is_empty() {
-                return Ok(Outcome::Skipped("no word before the caret"));
+                return Ok(Outcome::Skipped(crate::i18n::t(
+                    "перед курсором нет слова",
+                    "no word before the caret",
+                )));
             }
-            if punto_core::is_exception(word, &config.exceptions.words) {
-                return Ok(Outcome::Skipped("word is in exceptions"));
+            if easy_lang_switch_core::is_exception(word, &config.exceptions.words) {
+                return Ok(Outcome::Skipped(crate::i18n::t(
+                    "слово в списке исключений",
+                    "word is in exceptions",
+                )));
             }
             let Some((converted, source, target)) = try_convert(word, &from_id, &to_id, layouts)?
             else {
-                return Ok(Outcome::Skipped("word does not map to the other layout"));
+                return Ok(Outcome::Skipped(crate::i18n::t(
+                    "слово не переводится в другую раскладку",
+                    "word does not map to the other layout",
+                )));
             };
             platform.replace_prefix(word.chars().count(), &converted)?;
             finish(
@@ -109,7 +128,7 @@ pub fn convert_once(
                 Outcome::Converted {
                     from: source.to_string(),
                     to: target.to_string(),
-                    scope: "word",
+                    scope: crate::i18n::t("слово", "word"),
                     original: word.to_string(),
                     converted,
                 },
@@ -192,7 +211,7 @@ pub fn run(
     platform: Box<dyn Platform>,
     config: Config,
     layouts: LayoutSet,
-    combo: punto_core::Combo,
+    combo: easy_lang_switch_core::Combo,
     config_path: std::path::PathBuf,
     options: RunOptions,
 ) -> Result<()> {
@@ -205,7 +224,7 @@ pub fn run(
     let worker_platform = Arc::clone(&platform);
     let (tx, rx) = std::sync::mpsc::channel::<()>();
     let worker = std::thread::Builder::new()
-        .name("punto-convert".into())
+        .name("easy-lang-switch-convert".into())
         .spawn(move || {
             while rx.recv().is_ok() {
                 match convert_once(worker_platform.as_ref(), &config, &layouts) {
@@ -224,7 +243,7 @@ pub fn run(
     let trigger_tx = tx.clone();
     let hotkey_combo = combo.clone();
     let hotkey = std::thread::Builder::new()
-        .name("punto-hotkey".into())
+        .name("easy-lang-switch-hotkey".into())
         .spawn(move || {
             let mut reported = false;
             loop {
@@ -273,12 +292,22 @@ pub fn run(
             },
             open_permissions: Arc::new(open_permission_settings),
             status: Arc::new(move || crate::tray::TrayStatus {
-                notice: status_platform.permission_notice(),
+                notice: if status_platform.permissions_ok() {
+                    None
+                } else {
+                    Some(
+                        crate::i18n::t(
+                            "Нет разрешения на управление компьютером — открыть настройки…",
+                            "No permission to control the computer — open settings…",
+                        )
+                        .to_string(),
+                    )
+                },
                 autostart: crate::install::autostart_enabled(),
             }),
         };
         let state = crate::tray::TrayState {
-            tooltip: format!("punto — {combo}"),
+            tooltip: format!("easy_lang_switch — {combo}"),
         };
         match crate::tray::run(state, actions) {
             Ok(()) => {
@@ -308,7 +337,7 @@ pub fn run(
         let finished = Arc::new(AtomicBool::new(false));
         let flag = Arc::clone(&finished);
         let joiner = std::thread::Builder::new()
-            .name("punto-join".into())
+            .name("easy-lang-switch-join".into())
             .spawn(move || {
                 let result = hotkey.join();
                 flag.store(true, Ordering::SeqCst);
@@ -316,7 +345,7 @@ pub fn run(
             })
             .context("starting the join thread")?;
         while !finished.load(Ordering::SeqCst) {
-            punto_platform::macos::service_main_queue(Duration::from_millis(25));
+            easy_lang_switch_platform::macos::service_main_queue(Duration::from_millis(25));
         }
         return match joiner.join() {
             Ok(Ok(result)) => result,
@@ -372,9 +401,9 @@ mod tests {
     use super::*;
     use std::sync::Mutex;
 
-    use punto_core::config::{InsertMethod, Target};
-    use punto_core::layout::LayoutSet;
-    use punto_platform::{Check, Options};
+    use easy_lang_switch_core::config::{InsertMethod, Target};
+    use easy_lang_switch_core::layout::LayoutSet;
+    use easy_lang_switch_platform::{Check, Options};
 
     struct Mock {
         captured: Mutex<Option<Capture>>,
@@ -432,8 +461,8 @@ mod tests {
 
         fn run_hotkey(
             &self,
-            _combo: &punto_core::Combo,
-            _handler: punto_platform::TriggerHandler,
+            _combo: &easy_lang_switch_core::Combo,
+            _handler: easy_lang_switch_platform::TriggerHandler,
         ) -> Result<()> {
             Ok(())
         }

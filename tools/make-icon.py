@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Draws the Punto app icon (two opposing arrows on a blue rounded square).
+"""Draws the easy_lang_switch app icon (two opposing arrows on a blue rounded square).
 
 Writes a 1024x1024 PNG and (optionally) an .icns next to it:
 
-    python3 tools/make-icon.py assets/icons/punto-1024.png
-    python3 tools/make-icon.py assets/icons/punto-1024.png --icns assets/AppIcon.icns
+    python3 tools/make-icon.py assets/icons/easy_lang_switch-1024.png
+    python3 tools/make-icon.py assets/icons/easy_lang_switch-1024.png --icns assets/AppIcon.icns
 
 Pure standard library; scaling for the iconset is done by macOS `sips`.
 """

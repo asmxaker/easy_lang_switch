@@ -11,7 +11,7 @@ use std::thread::sleep;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::{anyhow, bail, Context, Result};
-use punto_core::{Combo, Layout, LayoutSet};
+use easy_lang_switch_core::{Combo, Layout, LayoutSet};
 
 use crate::{Capture, Check, Options, Platform, TriggerHandler};
 
@@ -72,7 +72,7 @@ impl MacPlatform {
         let restore = self.restore_clipboard();
         let saved = clip::get().ok().flatten();
         let marker = format!(
-            "punto-probe-{}",
+            "easy-lang-switch-probe-{}",
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .map(|d| d.as_nanos())
@@ -187,7 +187,7 @@ impl Platform for MacPlatform {
         if !ax::is_trusted(false) {
             bail!(
                 "permission is required: System Settings -> Privacy & Security -> \
-                 Device Control and Data Access (Accessibility), enable punto"
+                 Device Control and Data Access (Accessibility), enable easy_lang_switch"
             );
         }
         let keycode = events::keycode_for_combo(combo, &self.en)
@@ -195,23 +195,22 @@ impl Platform for MacPlatform {
         events::listen(combo, keycode, handler)
     }
 
-    fn permission_notice(&self) -> Option<String> {
-        if ax::is_trusted(false) {
-            None
-        } else {
-            Some("Нет разрешения на управление компьютером — открыть настройки…".to_string())
-        }
+    fn permissions_ok(&self) -> bool {
+        ax::is_trusted(false)
     }
 
     fn checks(&self) -> Vec<Check> {
         let trusted = ax::is_trusted(false);
         let accessibility = if trusted {
-            Check::ok("accessibility", "punto is allowed to control the computer")
+            Check::ok(
+                "accessibility",
+                "easy_lang_switch is allowed to control the computer",
+            )
         } else {
             Check::fail(
                 "accessibility",
                 "System Settings -> Privacy & Security -> Device Control and Data Access \
-                 (Accessibility): enable punto",
+                 (Accessibility): enable easy_lang_switch",
             )
         };
         let clipboard = match clip::get() {

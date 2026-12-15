@@ -8,8 +8,10 @@ use std::path::PathBuf;
 
 use anyhow::{Context, Result};
 
+use crate::i18n::t;
+
 #[cfg(target_os = "macos")]
-const LABEL: &str = "dev.punto.agent";
+const LABEL: &str = "dev.easylangswitch.agent";
 
 fn home() -> PathBuf {
     std::env::var_os("HOME")
@@ -18,7 +20,7 @@ fn home() -> PathBuf {
 }
 
 fn exe() -> Result<PathBuf> {
-    std::env::current_exe().context("cannot locate the punto binary")
+    std::env::current_exe().context("cannot locate the easy_lang_switch binary")
 }
 
 #[cfg(target_os = "macos")]
@@ -31,7 +33,10 @@ fn plist() -> PathBuf {
 
 #[cfg(target_os = "macos")]
 fn log() -> PathBuf {
-    home().join("Library").join("Logs").join("punto.log")
+    home()
+        .join("Library")
+        .join("Logs")
+        .join("easy_lang_switch.log")
 }
 
 #[cfg(target_os = "macos")]
@@ -45,7 +50,7 @@ fn write_plist() -> Result<PathBuf> {
     if let Some(parent) = log.parent() {
         std::fs::create_dir_all(parent)?;
     }
-    let body = include_str!("../../../assets/launchd/dev.punto.agent.plist")
+    let body = include_str!("../../../assets/launchd/dev.easylangswitch.agent.plist")
         .replace("@EXE@", &exe.display().to_string())
         .replace("@LOG@", &log.display().to_string());
     std::fs::write(&plist, body).with_context(|| format!("writing {}", plist.display()))?;
@@ -63,11 +68,16 @@ pub fn autostart_enabled() -> bool {
 pub fn set_autostart(enabled: bool) -> Result<()> {
     if enabled {
         let plist = write_plist()?;
-        println!("registered {} (starts at next login)", plist.display());
+        println!(
+            "{} {} ({})",
+            t("зарегистрирован", "registered"),
+            plist.display(),
+            t("запустится при следующем входе", "starts at next login")
+        );
     } else {
         let plist = plist();
         match std::fs::remove_file(&plist) {
-            Ok(()) => println!("removed {}", plist.display()),
+            Ok(()) => println!("{} {}", t("удалён", "removed"), plist.display()),
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
             Err(err) => return Err(err).with_context(|| format!("removing {}", plist.display())),
         }
@@ -89,17 +99,33 @@ pub fn install() -> Result<()> {
         .context("running launchctl bootstrap")?;
     anyhow::ensure!(status.success(), "launchctl bootstrap failed");
 
-    println!("installed LaunchAgent {}", plist.display());
-    println!("binary: {}", exe.display());
+    println!(
+        "{} LaunchAgent {}",
+        t("установлен", "installed"),
+        plist.display()
+    );
+    println!("{}: {}", t("бинарь", "binary"), exe.display());
     // Accessibility trust is bound to the binary path/signature.
     if !exe.starts_with("/usr/local/bin") && !exe.starts_with("/opt/homebrew/bin") {
         println!(
-            "note: the agent runs this exact path; grant Accessibility to that binary \
-             (or reinstall punto into /usr/local/bin)"
+            "{}: {}",
+            t("примечание", "note"),
+            t(
+                "агент запускает именно этот путь; выдайте разрешение на управление \
+                 компьютером этому бинарю (или установите easy_lang_switch в /usr/local/bin)",
+                "the agent runs this exact path; grant Accessibility to that binary \
+                 (or reinstall easy_lang_switch into /usr/local/bin)"
+            )
         );
     }
-    println!("logs: {}", log().display());
-    println!("the tray icon appears in the menu bar; the hotkey is read from the config");
+    println!("{}: {}", t("лог", "logs"), log().display());
+    println!(
+        "{}",
+        t(
+            "иконка появится в строке меню; хоткей читается из конфига",
+            "the tray icon appears in the menu bar; the hotkey is read from the config"
+        )
+    );
     Ok(())
 }
 
@@ -111,7 +137,7 @@ pub fn uninstall() -> Result<()> {
         .args(["bootout", &domain, plist.to_str().unwrap_or_default()])
         .status();
     match std::fs::remove_file(&plist) {
-        Ok(()) => println!("removed {}", plist.display()),
+        Ok(()) => println!("{} {}", t("удалён", "removed"), plist.display()),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
         Err(err) => return Err(err).with_context(|| format!("removing {}", plist.display())),
     }
@@ -130,7 +156,10 @@ mod tests {
 
     #[test]
     fn autostart_writes_and_removes_the_agent() {
-        let dir = std::env::temp_dir().join(format!("punto-install-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "easy_lang_switch-install-test-{}",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let old_home = std::env::var_os("HOME");
@@ -140,7 +169,7 @@ mod tests {
         set_autostart(true).unwrap();
         assert!(autostart_enabled());
         let body = std::fs::read_to_string(plist()).unwrap();
-        assert!(body.contains("dev.punto.agent"));
+        assert!(body.contains("dev.easylangswitch.agent"));
         assert!(body.contains("<key>RunAtLoad</key>"));
         assert!(body.contains("ProgramArguments"));
 
@@ -163,7 +192,7 @@ fn unit() -> PathBuf {
         .join(".config")
         .join("systemd")
         .join("user")
-        .join("punto.service")
+        .join("easy_lang_switch.service")
 }
 
 #[cfg(target_os = "linux")]
@@ -173,7 +202,7 @@ fn write_unit() -> Result<PathBuf> {
     if let Some(parent) = unit.parent() {
         std::fs::create_dir_all(parent)?;
     }
-    let body = include_str!("../../../assets/systemd/punto.service")
+    let body = include_str!("../../../assets/systemd/easy_lang_switch.service")
         .replace("@EXE@", &exe.display().to_string());
     std::fs::write(&unit, body).with_context(|| format!("writing {}", unit.display()))?;
     Ok(unit)
@@ -202,13 +231,18 @@ pub fn set_autostart(enabled: bool) -> Result<()> {
     if enabled {
         let unit = write_unit()?;
         let _ = systemctl(&["daemon-reload"]);
-        systemctl(&["enable", "punto.service"])?;
-        println!("enabled {} (starts at next login)", unit.display());
+        systemctl(&["enable", "easy_lang_switch.service"])?;
+        println!(
+            "{} {} ({})",
+            t("включён", "enabled"),
+            unit.display(),
+            t("запустится при следующем входе", "starts at next login")
+        );
     } else {
         let unit = unit();
-        let _ = systemctl(&["disable", "punto.service"]);
+        let _ = systemctl(&["disable", "easy_lang_switch.service"]);
         match std::fs::remove_file(&unit) {
-            Ok(()) => println!("removed {}", unit.display()),
+            Ok(()) => println!("{} {}", t("удалён", "removed"), unit.display()),
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
             Err(err) => return Err(err).with_context(|| format!("removing {}", unit.display())),
         }
@@ -224,31 +258,51 @@ pub fn install() -> Result<()> {
     let _ = systemctl(&["daemon-reload"]);
     // enable --now starts a second instance if one is already running; the
     // instance lock makes that one exit immediately.
-    systemctl(&["enable", "--now", "punto.service"])?;
+    systemctl(&["enable", "--now", "easy_lang_switch.service"])?;
 
-    println!("installed systemd user unit {}", unit.display());
-    println!("binary: {}", exe.display());
-
-    let rule = home().join(".config").join("punto").join("99-punto.rules");
-    if std::fs::create_dir_all(rule.parent().unwrap_or(&home())).is_ok() {
-        std::fs::write(&rule, include_str!("../../../assets/udev/99-punto.rules"))?;
-    }
-    println!("to grant input access (needed for hooks) run once:");
     println!(
-        "  sudo install -m 0644 {} /etc/udev/rules.d/99-punto.rules",
+        "{} systemd user {} {}",
+        t("установлен", "installed"),
+        t("юнит", "unit"),
+        unit.display()
+    );
+    println!("{}: {}", t("бинарь", "binary"), exe.display());
+
+    let rule = home()
+        .join(".config")
+        .join("easy_lang_switch")
+        .join("99-easy_lang_switch.rules");
+    if std::fs::create_dir_all(rule.parent().unwrap_or(&home())).is_ok() {
+        std::fs::write(
+            &rule,
+            include_str!("../../../assets/udev/99-easy_lang_switch.rules"),
+        )?;
+    }
+    println!(
+        "{}",
+        t(
+            "чтобы выдать доступ к устройствам ввода, выполните один раз:",
+            "to grant input access (needed for hooks) run once:"
+        )
+    );
+    println!(
+        "  sudo install -m 0644 {} /etc/udev/rules.d/99-easy_lang_switch.rules",
         rule.display()
     );
     println!("  sudo udevadm control --reload-rules && sudo udevadm trigger");
-    println!("  sudo usermod -aG input $USER   # then log out and back in");
+    println!(
+        "  sudo usermod -aG input $USER   # {}",
+        t("затем перелогиньтесь", "then log out and back in")
+    );
     Ok(())
 }
 
 #[cfg(target_os = "linux")]
 pub fn uninstall() -> Result<()> {
     let unit = unit();
-    let _ = systemctl(&["disable", "--now", "punto.service"]);
+    let _ = systemctl(&["disable", "--now", "easy_lang_switch.service"]);
     match std::fs::remove_file(&unit) {
-        Ok(()) => println!("removed {}", unit.display()),
+        Ok(()) => println!("{} {}", t("удалён", "removed"), unit.display()),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
         Err(err) => return Err(err).with_context(|| format!("removing {}", unit.display())),
     }

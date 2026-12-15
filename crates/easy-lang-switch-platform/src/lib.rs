@@ -3,7 +3,7 @@
 
 use anyhow::Result;
 
-use punto_core::Combo;
+use easy_lang_switch_core::Combo;
 
 pub mod keys;
 pub mod stub;
@@ -104,10 +104,10 @@ pub trait Platform: Send + Sync {
     /// Blocks and calls `handler` every time the combo is pressed.
     fn run_hotkey(&self, combo: &Combo, handler: TriggerHandler) -> Result<()>;
 
-    /// Human-readable notice when a permission needed to listen for the hotkey
-    /// or inject text is missing; `None` when everything is granted.
-    fn permission_notice(&self) -> Option<String> {
-        None
+    /// Whether the daemon has the permissions it needs to listen for the hotkey
+    /// and inject text (Accessibility on macOS).
+    fn permissions_ok(&self) -> bool {
+        true
     }
 
     fn checks(&self) -> Vec<Check> {

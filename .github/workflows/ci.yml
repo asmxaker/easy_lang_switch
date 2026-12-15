@@ -55,18 +55,18 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           ./tools/make-app.sh
-          ditto -c -k --keepParent dist/Punto.app Punto.app.zip
+          ditto -c -k --keepParent dist/easy_lang_switch.app easy_lang_switch.app.zip
 
       - name: Upload macOS app
         if: runner.os == 'macOS'
         uses: actions/upload-artifact@v4
         with:
-          name: Punto.app-macos
-          path: Punto.app.zip
+          name: easy_lang_switch-macos
+          path: easy_lang_switch.app.zip
 
       - name: Upload Linux binary
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
-          name: punto-linux-x86_64
-          path: target/release/punto
+          name: easy_lang_switch-linux-x86_64
+          path: target/release/easy_lang_switch

@@ -11,7 +11,7 @@ use std::thread::sleep;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::{bail, Context, Result};
-use punto_core::{Combo, Layout, LayoutSet};
+use easy_lang_switch_core::{Combo, Layout, LayoutSet};
 use uinput::event::keyboard::Key;
 
 use crate::{Capture, Check, Options, Platform, TriggerHandler};
@@ -73,7 +73,7 @@ impl LinuxPlatform {
         let restore = self.restore_clipboard();
         let saved = clip::get().ok().flatten();
         let marker = format!(
-            "punto-probe-{}",
+            "easy-lang-switch-probe-{}",
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .map(|d| d.as_nanos())
@@ -181,16 +181,16 @@ impl Platform for LinuxPlatform {
 
     fn run_hotkey(&self, combo: &Combo, handler: TriggerHandler) -> Result<()> {
         let keycode = match &combo.key {
-            punto_core::ComboKey::Char(ch) => {
+            easy_lang_switch_core::ComboKey::Char(ch) => {
                 let id = crate::keys::id_for_char(&self.en, *ch)
                     .ok_or_else(|| anyhow::anyhow!("hotkey `{combo}` is not a printable key"))?;
                 crate::keys::from_id(id)
                     .map(|key| key.linux)
                     .ok_or_else(|| anyhow::anyhow!("no evdev code for `{id}`"))?
             }
-            punto_core::ComboKey::Function(n) => crate::keys::linux_function(*n)
+            easy_lang_switch_core::ComboKey::Function(n) => crate::keys::linux_function(*n)
                 .ok_or_else(|| anyhow::anyhow!("unsupported function key in `{combo}`"))?,
-            punto_core::ComboKey::Named(named) => crate::keys::linux_named(*named)
+            easy_lang_switch_core::ComboKey::Named(named) => crate::keys::linux_named(*named)
                 .ok_or_else(|| anyhow::anyhow!("unsupported key in `{combo}`"))?,
         };
         hotkey::listen(keycode, combo.mods, handler)
@@ -212,7 +212,7 @@ impl Platform for LinuxPlatform {
             Err(err) => Check::fail(
                 "uinput",
                 format!(
-                    "/dev/uinput is not writable ({err}); run `punto install` for instructions"
+                    "/dev/uinput is not writable ({err}); run `easy_lang_switch install` for instructions"
                 ),
             ),
         };

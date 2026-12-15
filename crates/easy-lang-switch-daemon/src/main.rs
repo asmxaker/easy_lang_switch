@@ -2,26 +2,29 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
-use punto_core::config::{Config, InsertMethod, Target};
-use punto_core::layout::LayoutSet;
-use punto_core::{convert, split_trailing_word};
-use punto_platform::Options;
+use easy_lang_switch_core::config::{Config, InsertMethod, Target};
+use easy_lang_switch_core::layout::LayoutSet;
+use easy_lang_switch_core::{convert, split_trailing_word};
+use easy_lang_switch_platform::Options;
 use tracing_subscriber::EnvFilter;
 
 mod flow;
+mod i18n;
 mod install;
 #[cfg(feature = "tray")]
 mod tray;
 
+use i18n::{t, Lang};
+
 #[derive(Debug, Parser)]
 #[command(
-    name = "punto",
+    name = "easy_lang_switch",
     version,
     about = "Convert the last typed word to another keyboard layout"
 )]
 struct Cli {
-    /// Config file path (default: ~/.config/punto/config.toml).
-    #[arg(long, global = true, env = "PUNTO_CONFIG")]
+    /// Config file path (default: ~/.config/easy_lang_switch/config.toml).
+    #[arg(long, global = true, env = "EASY_LANG_SWITCH_CONFIG")]
     config: Option<PathBuf>,
 
     /// Do not show the tray icon (the hotkey still works).
@@ -68,6 +71,7 @@ fn main() -> std::process::ExitCode {
         .with_writer(std::io::stderr)
         .init();
 
+    i18n::set(Lang::detect());
     let cli = Cli::parse();
     let result = match cli.command.unwrap_or(Command::Run) {
         Command::Run => run(cli.config, cli.no_tray),
@@ -104,6 +108,7 @@ fn load(cli: &Option<PathBuf>) -> Result<(Config, PathBuf, LayoutSet)> {
         tracing::info!(path = %path.display(), "created default config");
     }
     config.validate().context("invalid config")?;
+    i18n::set(Lang::from_config(&config.ui.language));
 
     let mut layouts = LayoutSet::builtin();
     if let Some(dir) = path.parent() {
@@ -127,11 +132,11 @@ fn run(cli: Option<PathBuf>, no_tray: bool) -> Result<()> {
     let _lock = match instance_lock(&path)? {
         Some(lock) => lock,
         None => {
-            tracing::info!("another punto instance is already running; exiting");
+            tracing::info!("another easy_lang_switch instance is already running; exiting");
             return Ok(());
         }
     };
-    let platform = punto_platform::create()?;
+    let platform = easy_lang_switch_platform::create()?;
 
     tracing::info!(
         platform = platform.name(),
@@ -139,7 +144,7 @@ fn run(cli: Option<PathBuf>, no_tray: bool) -> Result<()> {
         pair = ?config.layouts.pair,
         config = %path.display(),
         tray = !no_tray,
-        "punto is running"
+        "easy_lang_switch is running"
     );
     for check in platform.checks() {
         if check.ok {
@@ -171,7 +176,7 @@ fn instance_lock(config_path: &Path) -> Result<Option<std::fs::File>> {
         .filter(|dir| !dir.as_os_str().is_empty())
         .unwrap_or_else(|| Path::new("."));
     std::fs::create_dir_all(dir)?;
-    let path = dir.join("punto.lock");
+    let path = dir.join("easy_lang_switch.lock");
     let mut file = std::fs::OpenOptions::new()
         .create(true)
         .read(true)
@@ -205,6 +210,7 @@ fn convert_cmd(
         (config, layouts)
     } else {
         let config = Config::default();
+        i18n::set(Lang::from_config(&config.ui.language));
         (config, LayoutSet::builtin())
     };
 
@@ -230,10 +236,10 @@ fn convert_cmd(
     Ok(())
 }
 
-/// Converts once, for binding `punto toggle` to a desktop shortcut.
+/// Converts once, for binding `easy_lang_switch toggle` to a desktop shortcut.
 fn toggle(cli: Option<PathBuf>) -> Result<()> {
     let (config, _path, layouts) = load(&cli)?;
-    let platform = punto_platform::create()?;
+    let platform = easy_lang_switch_platform::create()?;
     platform.configure(Options {
         restore_clipboard: config.behavior.restore_clipboard,
         paste_only: matches!(config.behavior.insert_method, InsertMethod::Paste),
@@ -247,17 +253,27 @@ fn toggle(cli: Option<PathBuf>) -> Result<()> {
 fn doctor(cli: Option<PathBuf>) -> Result<()> {
     let mut failed = 0usize;
     let path = config_path(&cli);
-    println!("config: {}", path.display());
+    let loaded = Config::load_or_create(&path);
+    if let Ok((config, _)) = &loaded {
+        i18n::set(Lang::from_config(&config.ui.language));
+    }
+    println!("{}: {}", t("конфиг", "config"), path.display());
 
-    match Config::load_or_create(&path) {
+    match loaded {
         Ok((config, created)) => {
             if created {
-                println!("  created default config");
+                println!(
+                    "  {}",
+                    t("создан конфиг по умолчанию", "created default config")
+                );
             }
             match config.validate() {
                 Ok(()) => println!(
-                    "  ok    hotkey {}, pair {:?}",
-                    config.hotkey.combo, config.layouts.pair
+                    "  ok    {} {}, {} {:?}",
+                    t("хоткей", "hotkey"),
+                    config.hotkey.combo,
+                    t("пара", "pair"),
+                    config.layouts.pair
                 ),
                 Err(err) => {
                     failed += 1;
@@ -265,7 +281,14 @@ fn doctor(cli: Option<PathBuf>) -> Result<()> {
                 }
             }
             if config.behavior.target == Target::Selection {
-                println!("  note  only selections will be converted (target = selection)");
+                println!(
+                    "  {}  {}",
+                    t("примечание", "note"),
+                    t(
+                        "будут конвертироваться только выделения (target = selection)",
+                        "only selections will be converted (target = selection)"
+                    )
+                );
             }
         }
         Err(err) => {
@@ -275,9 +298,22 @@ fn doctor(cli: Option<PathBuf>) -> Result<()> {
     }
 
     if install::autostart_enabled() {
-        println!("autostart: enabled");
+        println!(
+            "{}: {}",
+            t("автозапуск", "autostart"),
+            t("включён", "enabled")
+        );
     } else {
-        println!("autostart: disabled (punto install, or the tray menu)");
+        println!(
+            "{}: {} ({}, {})",
+            t("автозапуск", "autostart"),
+            t("выключен", "disabled"),
+            t(
+                "команда easy_lang_switch install",
+                "easy_lang_switch install"
+            ),
+            t("или меню трея", "or the tray menu")
+        );
     }
 
     let mut layouts = LayoutSet::builtin();
@@ -286,11 +322,15 @@ fn doctor(cli: Option<PathBuf>) -> Result<()> {
             println!("  WARN  {}: {err}", file.display());
         }
     }
-    println!("layouts: {}", layouts.ids().collect::<Vec<_>>().join(", "));
+    println!(
+        "{}: {}",
+        t("раскладки", "layouts"),
+        layouts.ids().collect::<Vec<_>>().join(", ")
+    );
 
-    match punto_platform::create() {
+    match easy_lang_switch_platform::create() {
         Ok(platform) => {
-            println!("platform: {}", platform.name());
+            println!("{}: {}", t("платформа", "platform"), platform.name());
             for check in platform.checks() {
                 let status = if check.ok { "ok  " } else { "FAIL" };
                 if !check.ok {
@@ -298,21 +338,25 @@ fn doctor(cli: Option<PathBuf>) -> Result<()> {
                 }
                 println!("  {status}  {}: {}", check.name, check.detail);
             }
-            match platform.active_layout() {
-                Some(id) => println!("  active layout: {id}"),
-                None => println!("  active layout: unknown"),
-            }
+            let active = match platform.active_layout() {
+                Some(id) => id,
+                None => t("неизвестно", "unknown").to_string(),
+            };
+            println!("  {}: {active}", t("активная раскладка", "active layout"));
         }
         Err(err) => {
             failed += 1;
-            println!("platform: FAIL ({err:#})");
+            println!("{}: FAIL ({err:#})", t("платформа", "platform"));
         }
     }
 
     if failed == 0 {
-        println!("\nall checks passed");
+        println!("\n{}", t("все проверки пройдены", "all checks passed"));
         Ok(())
     } else {
+        if i18n::lang() == Lang::Ru {
+            anyhow::bail!("провалено проверок: {failed}");
+        }
         anyhow::bail!("{failed} check(s) failed")
     }
 }

@@ -1,12 +1,12 @@
 [package]
-name = "punto-platform"
+name = "easy-lang-switch-platform"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-punto-core = { workspace = true }
+easy-lang-switch-core = { workspace = true }
 anyhow = { workspace = true }
 tracing = { workspace = true }
 

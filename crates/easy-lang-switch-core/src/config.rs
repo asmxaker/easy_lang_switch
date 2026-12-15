@@ -13,6 +13,22 @@ pub struct Config {
     pub layouts: LayoutsConfig,
     pub behavior: BehaviorConfig,
     pub exceptions: ExceptionsConfig,
+    pub ui: UiConfig,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct UiConfig {
+    /// Interface language: `auto` (system locale), `ru` or `en`.
+    pub language: String,
+}
+
+impl Default for UiConfig {
+    fn default() -> Self {
+        Self {
+            language: "auto".to_string(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -121,22 +137,29 @@ pub enum ConfigError {
     SameLayouts(String),
     #[error("max_word_len must be between 1 and 512")]
     MaxWordLen,
+    #[error("ui.language must be `auto`, `ru` or `en`, got `{0}`")]
+    Language(String),
 }
 
 impl Config {
-    /// `$PUNTO_CONFIG`, otherwise `$XDG_CONFIG_HOME/punto/config.toml`, otherwise
-    /// `~/.config/punto/config.toml`.
+    /// `$EASY_LANG_SWITCH_CONFIG`, otherwise
+    /// `$XDG_CONFIG_HOME/easy_lang_switch/config.toml`, otherwise
+    /// `~/.config/easy_lang_switch/config.toml`.
     pub fn default_path() -> PathBuf {
-        if let Some(path) = std::env::var_os("PUNTO_CONFIG") {
+        if let Some(path) = std::env::var_os("EASY_LANG_SWITCH_CONFIG") {
             return PathBuf::from(path);
         }
         if let Some(dir) = std::env::var_os("XDG_CONFIG_HOME").filter(|dir| !dir.is_empty()) {
-            return PathBuf::from(dir).join("punto").join("config.toml");
+            return PathBuf::from(dir)
+                .join("easy_lang_switch")
+                .join("config.toml");
         }
         let home = std::env::var_os("HOME")
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from("."));
-        home.join(".config").join("punto").join("config.toml")
+        home.join(".config")
+            .join("easy_lang_switch")
+            .join("config.toml")
     }
 
     pub fn load(path: &Path) -> Result<Self, ConfigError> {
@@ -187,6 +210,9 @@ impl Config {
         }
         if self.behavior.max_word_len == 0 || self.behavior.max_word_len > 512 {
             return Err(ConfigError::MaxWordLen);
+        }
+        if !matches!(self.ui.language.as_str(), "auto" | "ru" | "en") {
+            return Err(ConfigError::Language(self.ui.language.clone()));
         }
         Ok(())
     }

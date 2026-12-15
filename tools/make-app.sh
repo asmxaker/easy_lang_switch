@@ -1,9 +1,9 @@
 #!/bin/sh
-# Builds Punto.app (macOS app bundle with icon) from the release binary.
+# Builds easy_lang_switch.app (macOS app bundle with icon) from the release binary.
 #
-#   tools/make-app.sh                      -> dist/Punto.app
-#   tools/make-app.sh ~/Applications       -> installs ~/Applications/Punto.app
-#   sudo tools/make-app.sh /Applications   -> installs /Applications/Punto.app
+#   tools/make-app.sh                      -> dist/easy_lang_switch.app
+#   tools/make-app.sh ~/Applications       -> installs ~/Applications/easy_lang_switch.app
+#   sudo tools/make-app.sh /Applications   -> installs /Applications/easy_lang_switch.app
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -13,14 +13,14 @@ DEST=${1:-"$ROOT/dist"}
 
 cargo build --release
 
-APP="$DEST/Punto.app"
+APP="$DEST/easy_lang_switch.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$ROOT/target/release/punto" "$APP/Contents/MacOS/punto"
+cp "$ROOT/target/release/easy_lang_switch" "$APP/Contents/MacOS/easy_lang_switch"
 cp "$ROOT/assets/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 sed -e "s/@VERSION@/$VERSION/g" "$ROOT/assets/macos/Info.plist" > "$APP/Contents/Info.plist"
 
-# Ad-hoc signature: gives the bundle a stable identity (dev.punto.app) that
+# Ad-hoc signature: gives the bundle a stable identity (dev.easylangswitch.app) that
 # macOS uses for permissions and the app icon.
 codesign --force --sign - "$APP" >/dev/null 2>&1 || true
 touch "$APP"

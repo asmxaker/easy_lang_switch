@@ -1,12 +1,12 @@
 [package]
-name = "punto-daemon"
+name = "easy-lang-switch-daemon"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 
 [[bin]]
-name = "punto"
+name = "easy_lang_switch"
 path = "src/main.rs"
 
 [features]
@@ -14,8 +14,8 @@ default = ["tray"]
 tray = ["dep:tray-icon", "dep:tao"]
 
 [dependencies]
-punto-core = { workspace = true }
-punto-platform = { workspace = true }
+easy-lang-switch-core = { workspace = true }
+easy-lang-switch-platform = { workspace = true }
 anyhow = { workspace = true }
 clap = { workspace = true }
 tracing = { workspace = true }
