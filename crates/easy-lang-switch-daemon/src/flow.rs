@@ -307,7 +307,7 @@ pub fn run(
             }),
         };
         let state = crate::tray::TrayState {
-            tooltip: format!("easy_lang_switch — {combo}"),
+            tooltip: format!("Easy lang switch — {combo}"),
         };
         match crate::tray::run(state, actions) {
             Ok(()) => {

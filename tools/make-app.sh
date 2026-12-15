@@ -1,9 +1,9 @@
 #!/bin/sh
-# Builds easy_lang_switch.app (macOS app bundle with icon) from the release binary.
+# Builds "Easy lang switch.app" (macOS app bundle with icon) from the release binary.
 #
-#   tools/make-app.sh                      -> dist/easy_lang_switch.app
-#   tools/make-app.sh ~/Applications       -> installs ~/Applications/easy_lang_switch.app
-#   sudo tools/make-app.sh /Applications   -> installs /Applications/easy_lang_switch.app
+#   tools/make-app.sh                      -> dist/Easy lang switch.app
+#   tools/make-app.sh ~/Applications       -> installs ~/Applications/Easy lang switch.app
+#   sudo tools/make-app.sh /Applications   -> installs /Applications/Easy lang switch.app
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -13,7 +13,7 @@ DEST=${1:-"$ROOT/dist"}
 
 cargo build --release
 
-APP="$DEST/easy_lang_switch.app"
+APP="$DEST/Easy lang switch.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$ROOT/target/release/easy_lang_switch" "$APP/Contents/MacOS/easy_lang_switch"

@@ -55,7 +55,7 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           ./tools/make-app.sh
-          ditto -c -k --keepParent dist/easy_lang_switch.app easy_lang_switch.app.zip
+          ditto -c -k --keepParent "dist/Easy lang switch.app" easy_lang_switch.app.zip
 
       - name: Upload macOS app
         if: runner.os == 'macOS'

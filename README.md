@@ -1,4 +1,4 @@
-# easy_lang_switch
+# Easy lang switch
 
 **Переключатель раскладки уже набранного текста для macOS и Linux.** Нажали глобальный
 хоткей — последнее слово перед курсором (или выделение) превращается в текст в другой
@@ -7,6 +7,8 @@
 ```
 ghbdtn → привет     Ghbdtn → Привет     Rf;ljt → Каждое     O ывфв → sdad
 ```
+
+Техническое имя проекта — `easy_lang_switch` (бинарь, крейты, конфиг).
 
 Демон с иконкой в системном трее, автозапуском, конфигом TOML и CLI.
 Работает **только по хоткею**: не следит за набором, не хранит набранный текст и не
@@ -24,7 +26,7 @@ ghbdtn → привет     Ghbdtn → Привет     Rf;ljt → Каждое 
 - Иконка в трее: «Преобразовать слово», «Запускать при входе», «Открыть конфиг…», «Выход».
 - Автозапуск: LaunchAgent на macOS, systemd user unit на Linux.
 - Язык интерфейса: русский / английский (авто по локали системы или вручную).
-- macOS-приложение `easy_lang_switch.app` с иконкой для «Программ» и Launchpad.
+- macOS-приложение `Easy lang switch.app` с иконкой для «Программ» и Launchpad.
 - Один экземпляр на пользователя (блокировка `easy_lang_switch.lock`).
 
 ## Установка
@@ -44,21 +46,21 @@ cargo test
 
 ```sh
 ./tools/make-app.sh ~/Applications     # или: sudo ./tools/make-app.sh /Applications
-open ~/Applications/easy_lang_switch.app
+open "$HOME/Applications/Easy lang switch.app"
 ```
 
-`easy_lang_switch.app` — `LSUIElement`-приложение: в Dock иконки нет, в строке меню
+`Easy lang switch.app` — `LSUIElement`-приложение: в Dock иконки нет, в строке меню
 появляется иконка `⇄`. При первом запуске двойным кликом macOS попросит выдать
 разрешение **«Управление устройством и доступ к данным»** (в старых macOS —
 Accessibility / «Универсальный доступ»): System Settings → Privacy & Security →
-Accessibility → `+` → `easy_lang_switch.app` → включить переключатель. Пункт трея с
+Accessibility → `+` → `Easy lang switch.app` → включить переключатель. Пункт трея с
 предупреждением открывает нужную панель сам; демон повторяет попытку запустить хоткей
 каждые 2 секунды, поэтому перезапуск после выдачи разрешения не нужен.
 
 Автозапуск — галочка «Запускать при входе» в трее либо:
 
 ```sh
-~/Applications/easy_lang_switch.app/Contents/MacOS/easy_lang_switch install
+"$HOME/Applications/Easy lang switch.app/Contents/MacOS/easy_lang_switch" install
 ```
 
 Удаление автозапуска — снять галочку в трее или `easy_lang_switch uninstall`.
@@ -229,7 +231,7 @@ crates/easy-lang-switch-platform   trait Platform + macOS (AX/CGEvent/TIS) и Li
 crates/easy-lang-switch-daemon     CLI (clap), поток конвертации, трей, i18n, установка сервиса
 assets/                            раскладки, шаблоны LaunchAgent/systemd/udev, иконка
 tools/dump-layout.c                дамп раскладок macOS через UCKeyTranslate
-tools/make-app.sh                  сборка easy_lang_switch.app
+tools/make-app.sh                  сборка Easy lang switch.app
 tools/make-icon.py                 генерация иконки приложения
 ```
 
@@ -239,7 +241,7 @@ tools/make-icon.py                 генерация иконки прилож�
   хоткея, конфиг, границы слов, поток конвертации на mock-платформе, таблица клавиш,
   сопоставление macOS input source, запись/удаление LaunchAgent и выбор языка.
 - На macOS запускались `convert`, `toggle`, `doctor`, `run` (с треем и без), сборка
-  `easy_lang_switch.app`; второй экземпляр корректно выходит по блокировке.
+  `Easy lang switch.app`; второй экземпляр корректно выходит по блокировке.
 - Linux-код собирается и проходит clippy (`--target x86_64-unknown-linux-gnu`),
   включая трей на KSNI.
 
