@@ -2,9 +2,16 @@
 //! through arboard.
 
 use std::io::Read;
+use std::sync::Mutex;
 
 use anyhow::{anyhow, Result};
 use wl_clipboard_rs::paste::{get_contents, ClipboardType, MimeType, Seat};
+
+/// One long-lived X11 clipboard connection. On X11 the clipboard content is
+/// owned by the process that set it, so dropping the `Clipboard` (and its
+/// background server thread) right after `set_text` would lose the text
+/// before the target application pastes it.
+static X11: Mutex<Option<arboard::Clipboard>> = Mutex::new(None);
 
 fn on_wayland() -> bool {
     std::env::var_os("WAYLAND_DISPLAY").is_some()
@@ -49,16 +56,26 @@ fn wayland_set(text: &str) -> Result<()> {
     Ok(())
 }
 
+fn with_x11<T>(f: impl FnOnce(&mut arboard::Clipboard) -> Result<T>) -> Result<T> {
+    let mut slot = X11
+        .lock()
+        .map_err(|_| anyhow!("clipboard state is poisoned"))?;
+    if slot.is_none() {
+        *slot = Some(arboard::Clipboard::new().map_err(|err| anyhow!("{err}"))?);
+    }
+    f(slot.as_mut().expect("clipboard was just created"))
+}
+
 fn x11_get() -> Result<Option<String>> {
-    let mut clipboard = arboard::Clipboard::new().map_err(|err| anyhow!("{err}"))?;
-    Ok(clipboard.get_text().ok())
+    with_x11(|clipboard| Ok(clipboard.get_text().ok()))
 }
 
 fn x11_set(text: &str) -> Result<()> {
-    let mut clipboard = arboard::Clipboard::new().map_err(|err| anyhow!("{err}"))?;
-    clipboard
-        .set_text(text)
-        .map_err(|err| anyhow!("cannot write the clipboard: {err}"))
+    with_x11(|clipboard| {
+        clipboard
+            .set_text(text)
+            .map_err(|err| anyhow!("cannot write the clipboard: {err}"))
+    })
 }
 
 /// Replaces the clipboard with `text`, runs `action`, then restores the

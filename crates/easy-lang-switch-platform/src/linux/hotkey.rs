@@ -74,6 +74,8 @@ fn monitor(
     handler: Arc<Mutex<TriggerHandler>>,
 ) {
     let mut mods = Modifiers::default();
+    let mut trigger_down = false;
+    let mut pending = false;
     loop {
         let events = match device.fetch_events() {
             Ok(events) => events,
@@ -92,6 +94,9 @@ fn monitor(
             }
             let pressed = value == 1;
             let code = event.code();
+            if code == keycode {
+                trigger_down = pressed;
+            }
             match code {
                 KEY_LEFTCTRL | KEY_RIGHTCTRL => mods.ctrl = pressed,
                 KEY_LEFTALT | KEY_RIGHTALT => mods.alt = pressed,
@@ -100,6 +105,16 @@ fn monitor(
                 _ => {}
             }
             if code == keycode && pressed && mods == expected {
+                pending = true;
+            }
+            // Wait until the hotkey and all modifiers are released before
+            // calling the handler: synthetic events (uinput Ctrl+C / Ctrl+V)
+            // sent while the user still holds Ctrl+Alt would reach the app as
+            // Ctrl+Alt+C / Ctrl+Alt+V and do nothing.
+            if pending && !trigger_down && mods == Modifiers::default() {
+                pending = false;
+                // Let the app process the modifier release events first.
+                std::thread::sleep(std::time::Duration::from_millis(40));
                 if let Ok(mut handler) = handler.lock() {
                     handler();
                 }

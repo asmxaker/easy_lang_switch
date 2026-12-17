@@ -76,8 +76,23 @@ fn setxkbmap_first() -> Option<String> {
 }
 
 pub fn is_gnome() -> bool {
-    let current = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default();
-    current.to_ascii_lowercase().contains("gnome")
+    let mut desktop = String::new();
+    for var in [
+        "XDG_CURRENT_DESKTOP",
+        "XDG_SESSION_DESKTOP",
+        "DESKTOP_SESSION",
+    ] {
+        if let Ok(value) = std::env::var(var) {
+            desktop.push_str(&value.to_ascii_lowercase());
+            desktop.push(':');
+        }
+    }
+    if desktop.contains("gnome") || desktop.contains("ubuntu") {
+        return true;
+    }
+    // Started without desktop environment variables (e.g. from systemd):
+    // gsettings with GNOME's input-sources schema is a good indicator.
+    gnome_current().is_some()
 }
 
 pub fn select(target: &str) -> Result<()> {
