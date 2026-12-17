@@ -206,8 +206,9 @@ easy_lang_switch install | uninstall                # LaunchAgent / systemd user
   apps cannot be read.
 - On macOS the hotkey is swallowed; on Linux, without `EVIOCGRAB`, the key press also
   reaches the app, so pick a free combination.
-- On Linux, copying for capture uses `Ctrl+Insert` (not `Ctrl+C`, which sends SIGINT in
-  a terminal); in apps without `Ctrl+Insert` support the hotkey does nothing.
+- On Linux, copying for capture tries `Ctrl+Insert` first and falls back to `Ctrl+C`
+  (GNOME/GTK, browsers, Electron); terminals that do not handle `Ctrl+Insert` may
+  receive `Ctrl+C` (SIGINT) when the hotkey is pressed there.
 - Large documents on macOS: `AXValue` is read in full on every hotkey press; very long
   texts may cause delays.
 - When there is nothing to convert, the word may stay selected after the macOS

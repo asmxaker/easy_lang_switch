@@ -69,6 +69,32 @@ impl LinuxPlatform {
         })
     }
 
+    /// Copies the current selection into the clipboard and returns it if the
+    /// app actually put something new there.
+    ///
+    /// Ctrl+Insert is tried first (it is the traditional copy key in Qt/KDE and
+    /// many terminals), then Ctrl+C (GNOME/GTK, browsers, Electron).
+    fn copy_probe(&self, marker: &str) -> Option<String> {
+        for (name, key) in [("Ctrl+Insert", Key::Insert), ("Ctrl+C", Key::C)] {
+            if let Err(err) = clip::set(marker) {
+                tracing::debug!("cannot write the clipboard probe: {err:#}");
+                return None;
+            }
+            if let Err(err) =
+                self.with_keyboard(|keyboard| keyboard.chord(&[Key::LeftControl], key))
+            {
+                tracing::debug!("{name} injection failed: {err:#}");
+                return None;
+            }
+            sleep(Duration::from_millis(150));
+            if let Some(copied) = read_not_marker(marker) {
+                tracing::debug!(shortcut = name, "copied the selection");
+                return Some(copied);
+            }
+        }
+        None
+    }
+
     fn capture_via_clipboard(&self) -> Result<Capture> {
         let restore = self.restore_clipboard();
         let saved = clip::get().ok().flatten();
@@ -80,25 +106,20 @@ impl LinuxPlatform {
                 .unwrap_or_default()
         );
 
-        clip::set(&marker)?;
-        // Ctrl+Insert, not Ctrl+C: in a terminal Ctrl+C sends SIGINT.
-        self.with_keyboard(|keyboard| keyboard.chord(&[Key::LeftControl], Key::Insert))?;
-        sleep(Duration::from_millis(150));
-        if let Some(copied) = read_not_marker(&marker) {
+        // Give the focused app a moment to settle after the hotkey release.
+        sleep(Duration::from_millis(40));
+        if let Some(copied) = self.copy_probe(&marker) {
             restore_after_copy(restore, saved.as_deref(), &marker, Some(&copied));
             return Ok(Capture::Selection(copied));
         }
 
         // Nothing was selected: select the previous word, copy it, then
         // collapse the selection so the caret sits after the word again.
-        clip::set(&marker)?;
         self.with_keyboard(|keyboard| {
             keyboard.chord(&[Key::LeftControl, Key::LeftShift], Key::Left)
         })?;
         sleep(Duration::from_millis(50));
-        self.with_keyboard(|keyboard| keyboard.chord(&[Key::LeftControl], Key::Insert))?;
-        sleep(Duration::from_millis(150));
-        let copied = read_not_marker(&marker);
+        let copied = self.copy_probe(&marker);
         self.with_keyboard(|keyboard| keyboard.chord(&[], Key::Right))?;
         sleep(Duration::from_millis(30));
         restore_after_copy(restore, saved.as_deref(), &marker, copied.as_deref());
